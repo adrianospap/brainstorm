@@ -1,5 +1,5 @@
 /* Brainstorm service worker: offline shell + cached images. Supabase requests are never cached. */
-const VERSION = "bs-v12";
+const VERSION = "bs-v13";
 const SHELL = ["./", "./index.html", "./config.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
