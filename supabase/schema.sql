@@ -739,6 +739,39 @@ end $$;
 revoke execute on function public.admin_pm_decide(bigint, boolean) from public, anon;
 grant execute on function public.admin_pm_decide(bigint, boolean) to authenticated;
 
+-- ---------- Φωτογραφία προφίλ (ανέβασμα ή αυτόματα από LinkedIn) ----------
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles drop constraint if exists profiles_avatar_chk;
+alter table public.profiles add constraint profiles_avatar_chk
+  check (avatar_url is null or (avatar_url ~ '^https://[^\s"''()\\]+$' and length(avatar_url) <= 600));
+grant update (full_name, avatar_url) on public.profiles to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('avatars','avatars', true, 2097152, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 2097152, allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+drop policy if exists "avatars read" on storage.objects;
+create policy "avatars read" on storage.objects for select using (bucket_id = 'avatars');
+drop policy if exists "avatars insert own" on storage.objects;
+create policy "avatars insert own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "avatars delete own" on storage.objects;
+create policy "avatars delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare pic text := coalesce(nullif(new.raw_user_meta_data->>'avatar_url',''), nullif(new.raw_user_meta_data->>'picture',''));
+begin
+  if pic is not null and (pic !~ '^https://[^\s"''()\\]+$' or length(pic) > 600) then pic := null; end if;
+  insert into public.profiles (id, full_name, avatar_url)
+  values (new.id,
+          coalesce(nullif(new.raw_user_meta_data->>'full_name',''), nullif(new.raw_user_meta_data->>'name',''), split_part(new.email,'@',1)),
+          pic)
+  on conflict (id) do nothing;
+  return new;
+end $$;
+
 -- ---------- Ασφάλεια: ποιος μπορεί να καλεί τις λειτουργίες ----------
 alter function public.listings_guard() set search_path = public;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
