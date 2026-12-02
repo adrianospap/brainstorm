@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0A0A0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>(function(){try{var t=localStorage.getItem("bs_theme")||"light";if(t==="light"){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F5F2EB");document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content","default")}}catch(e){}})()</script>
 <meta name="apple-mobile-web-app-title" content="Brainstorm">
 <meta name="description" content="Brainstorm: το ελληνικό marketplace για ιδέες, startups και επιχειρήσεις.">
@@ -1571,9 +1571,10 @@ button.am-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px -16px var(
 /* ---------- mobile: fixed crisp top, fixed floating liquid-glass bottom bar ---------- */
 @media (max-width:760px){
   html,body{overscroll-behavior:none}
-  html{background:var(--bg)}
+  html{background:var(--bg);min-height:100%}
+  body{min-height:100vh;min-height:100dvh}
   body{padding-top:var(--toph,0px)}
-  .top,html[data-theme] .top{position:fixed!important;top:0;left:0;right:0;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)!important;border-bottom:0!important;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .top,html[data-theme] .top{position:fixed!important;top:0;left:0;right:0;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)!important;border-bottom:0!important;transform:none!important}
   .top>.wrap{min-height:58px;display:flex;flex-direction:column;justify-content:center}
   .searchbar,html[data-theme] .searchbar{background:var(--s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--line2)!important}
   .glass,.tag,.prem,.panel,.banner,.ocard,.lang,.sel,.toggle,.btn-soft,.mini,.locked,.fgroup,.inbox,.plan{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -1581,7 +1582,7 @@ button.am-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px -16px var(
     border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,rgba(46,46,52,.62),rgba(18,18,20,.72))!important;
     -webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.45)!important;
-    transform:translate3d(0,0,0)!important;-webkit-transform:translate3d(0,0,0)!important;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:none!important;will-change:auto!important}
+    transform:none!important;-webkit-transform:none!important;transition:none!important;will-change:auto!important}
   html[data-theme="light"] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(250,247,241,.6))!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.05),0 12px 30px rgba(70,52,20,.16)!important}
   .tabbar button:active{transform:none!important}
   .tabbar button.on::before{inset:-4px 6px;border-radius:20px}
@@ -3318,6 +3319,7 @@ const curTheme=()=>document.documentElement.getAttribute("data-theme")==="light"
 function setTheme(th,anim){const h=document.documentElement;if(anim){h.classList.add("thm-anim");setTimeout(()=>h.classList.remove("thm-anim"),450)}
   if(th==="light")h.setAttribute("data-theme","light");else h.removeAttribute("data-theme");
   try{localStorage.setItem("bs_theme",th)}catch(e){}
+  {const m=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(m)m.setAttribute("content",th==="light"?"default":"black")}
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",th==="light"?"#F5F2EB":"#0A0A0B");
   $$("[data-setthm]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.setthm===th));haptic()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-thm]");if(b){setTheme(curTheme()==="light"?"dark":"light",true);return}
