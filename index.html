@@ -4407,7 +4407,7 @@ async function refreshData(){if(BACKEND&&typeof sb!=="undefined"&&sb){await load
 /* ---- PWA ---- */
 let deferredPrompt=null;
 function pwa(){
-  if(CFG.pwa&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}}
+  if(CFG.pwa&&"serviceWorker" in navigator){try{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});{const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}})}}catch(e){}}
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e});
   const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   let dismissed=false;try{dismissed=localStorage.getItem("bs_inst")==="1"}catch(e){}
