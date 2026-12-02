@@ -1572,6 +1572,7 @@ button.am-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px -16px var(
 @media (max-width:760px){
   html,body{overscroll-behavior:none}
   html{background:var(--bg);min-height:100%}
+  body::before{display:none!important}
   body{min-height:100vh;min-height:100dvh}
   body{padding-top:var(--toph,0px)}
   .top,html[data-theme] .top{position:fixed!important;top:0;left:0;right:0;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)!important;border-bottom:0!important;transform:none!important}
@@ -2353,7 +2354,7 @@ function card(x){
   return `<article class="card" data-open="${x.id}" tabindex="0">
    <div class="cover">${art(x)}<span class="tag">${t("tag_"+x.type)}</span>
     <button class="heart ${fav?"on":""}" type="button" data-fav="${x.id}" aria-label="${t("save")}" aria-pressed="${fav}">${heartSvg}</button>
-    ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:x.early?`<span class="prem early">${t("early_tag")}</span>`:promoted(x)?`<span class="prem promo">🚀 ${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
+    ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:x.early?`<span class="prem early">${t("early_tag")}</span>`:promoted(x)?`<span class="prem promo"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M7 17L17 7M9 7h8v8"/></svg> ${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
    <div class="who"><span class="av" style="${avS(o)}">${avI(o)}</span>${esc(o.n.split(" ")[0])}${o.v?`<span class="vchk">${vSvg}</span>`:""}${x.id>0&&readyOf(x)?`<span class="rdy" title="${t("rdy_tip")}">✓ ${t("rdy")}</span>`:""}</div>
    <h3>${esc(loc(x.t))}</h3>
    ${x.pitch?`<p class="cpitch">${esc(pitchOf(x))}</p>`:""}
@@ -2450,7 +2451,7 @@ function renderHome(){
   else if(!S.premium&&earlyN){$("#pmStrip").innerHTML=`<div class="pmstrip"><span class="lockic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span><div><b>${earlyN===1?t("early_1"):t("early_n").replace("{n}",earlyN)}</b><span>${t("pm_lock_p")}</span></div><button class="btn btn-gold" type="button" data-premium="on">${t("early_cta")}</button></div>`}
   else $("#pmStrip").innerHTML="";
   {const pr=plain?all().filter(x=>promoted(x)&&inFeed(x)&&canSee(x)).sort((a,b)=>a.age-b.age).slice(0,4):[];
-   $("#promoStrip").innerHTML=pr.length?`<div class="topsec promo-sec"><div class="top-h"><div><h2>🚀 ${t("promo_t")}</h2><p>${t("promo_p")}</p></div><button class="btn btn-soft" type="button" data-boost="0">${t("bo_cta")}</button></div><div class="grid top-grid">${pr.map(x=>card(x)).join("")}</div></div>`:""}
+   $("#promoStrip").innerHTML=pr.length?`<div class="topsec promo-sec"><div class="top-h"><div><h2>${t("promo_t")}</h2><p>${t("promo_p")}</p></div><button class="btn btn-soft" type="button" data-boost="0">${t("bo_cta")}</button></div><div class="grid top-grid">${pr.map(x=>card(x)).join("")}</div></div>`:""}
   $("#count").textContent=l.length===1?t("count1"):t("count").replace("{n}",l.length);
   $("#grid").innerHTML=BACKEND&&!SV.ready?`<div class="empty"><b>${t("loading")}</b></div>`:l.length?l.map(card).join(""):emptyBox("empty_t","empty_p");
   const picks=[byId(1),byId(8),byId(4)].filter(Boolean);
@@ -2934,7 +2935,7 @@ function stageHtml(x){if(!x.stage&&!x.link)return"";const i=LSTAGES.indexOf(x.st
 function uofHtml(x){const L=(x.uof||[]).filter(r=>r&&r.p>0);if(!L.length||x.seek==="sale")return"";
   return `<div class="sec"><h2>${t("lp_uof")}</h2><div class="uof-bar">${L.map(r=>`<span style="flex:${r.p};background:${UOF_C[UOF_K.indexOf(r.k)]||"#999"}"></span>`).join("")}</div>
    <ul class="uof-lg">${L.map(r=>`<li><i style="background:${UOF_C[UOF_K.indexOf(r.k)]||"#999"}"></i><span>${t("uf_"+r.k)}</span><b class="num">${r.p}%</b><small class="num">${eur(Math.round(x.amount*r.p/100))}</small></li>`).join("")}</ul></div>`}
-function badgesHtml(x){const b=(x.rights||[]).filter(k=>!(k==="patent"&&x.type==="invention"&&x.pat)).map(k=>`<span class="tbd">${k==="tm"?"®":k==="patent"?"℗":"©"} ${t("bd_"+k)}</span>`);if(x.bp)b.push(`<span class="tbd">📄 ${t("bd_bp")}</span>`);if(x.type==="invention"&&x.pat&&x.pat.st)b.unshift(`<span class="tbd tbd-pat">℗ ${t("bd_pat_"+x.pat.st)}</span>`);if(readyOf(x))b.unshift(`<span class="tbd tbd-rdy" title="${t("rdy_tip")}">✓ ${t("rdy")}</span>`);return b.length?`<div class="tbds">${b.join("")}</div>`:""}
+function badgesHtml(x){const b=(x.rights||[]).filter(k=>!(k==="patent"&&x.type==="invention"&&x.pat)).map(k=>`<span class="tbd">${k==="tm"?"®":k==="patent"?"℗":"©"} ${t("bd_"+k)}</span>`);if(x.bp)b.push(`<span class="tbd">${t("bd_bp")}</span>`);if(x.type==="invention"&&x.pat&&x.pat.st)b.unshift(`<span class="tbd tbd-pat">℗ ${t("bd_pat_"+x.pat.st)}</span>`);if(readyOf(x))b.unshift(`<span class="tbd tbd-rdy" title="${t("rdy_tip")}">✓ ${t("rdy")}</span>`);return b.length?`<div class="tbds">${b.join("")}</div>`:""}
 
 
 /* ---------- partner search ---------- */
@@ -3136,7 +3137,7 @@ function admPm(L){const P=prices(),R=(SVA.req||[]),pend=R.filter(r=>r.status==="
    <div class="panel ad-f"><h3>${t("adpr_t")}</h3><p class="muted">${t("pr_p")}</p>
     <div class="row3"><div class="field"><label>${t("pr_sub")}</label><input type="number" min="0" step="0.1" id="prSub" value="${P.sub}"></div><div class="field"><label>${t("pr_b7")}</label><input type="number" min="0" step="0.1" id="prB7" value="${P.b7}"></div><div class="field"><label>${t("pr_b30")}</label><input type="number" min="0" step="0.1" id="prB30" value="${P.b30}"></div></div>
     <button class="btn btn-gold" type="button" id="prSave">${t("ad_save")}</button></div></div>
-   <div class="panel" style="margin-top:16px"><h3>🚀 ${t("pmr_active")} <em class="ad-cnt">${act.length}</em></h3>${act.length?act.map(x=>`<div class="ad-row"><div><b>${esc(loc(x.t))}</b><small>${x.pmUntil?tf("bo_active_until",{d:fmtDay(x.pmUntil)}):t("pmr_nolimit")}</small></div><a class="btn btn-soft" href="#listing-${x.id}">${t("ad_view")}</a></div>`).join(""):`<p class="muted">${t("pmr_none_act")}</p>`}</div>`}
+   <div class="panel" style="margin-top:16px"><h3>${t("pmr_active")} <em class="ad-cnt">${act.length}</em></h3>${act.length?act.map(x=>`<div class="ad-row"><div><b>${esc(loc(x.t))}</b><small>${x.pmUntil?tf("bo_active_until",{d:fmtDay(x.pmUntil)}):t("pmr_nolimit")}</small></div><a class="btn btn-soft" href="#listing-${x.id}">${t("ad_view")}</a></div>`).join(""):`<p class="muted">${t("pmr_none_act")}</p>`}</div>`}
 document.addEventListener("click",e=>{if(AD.exp&&!e.target.closest(".am-exp")){AD.exp=false;const m=$("#v-admin .am-menu");if(m)m.hidden=true;const b=$("#amExp");if(b)b.setAttribute("aria-expanded","false")}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-pmd]");if(b){b.disabled=true;const {error}=await sb.rpc("admin_pm_decide",{p_id:+b.dataset.pmd,p_ok:b.dataset.ok==="1"});
     if(error){toast(error.message||t("err_generic"));b.disabled=false;return}SVA.req=null;SVA.stats=null;SVA.users=null;toast(t(b.dataset.ok==="1"?"pmr_done_ok":"pmr_done_no"));await loadListings();admLoad();return}
@@ -3216,7 +3217,7 @@ function ownTools(x){const st=x.st||"active";
   ${st==="active"?`<button class="btn btn-soft" type="button" data-setst="paused" data-lid="${x.id}">${ICO.pause}${t("own_pause")}</button>`:`<button class="btn btn-soft" type="button" data-setst="active" data-lid="${x.id}">${ICO.play}${st==="sold"?t("own_reopen"):t("own_resume")}</button>`}
   ${st!=="sold"?`<button class="btn btn-soft" type="button" data-setst="sold" data-lid="${x.id}">${ICO.check}${t("own_sold")}</button>`:""}
   <button class="btn btn-soft danger" type="button" data-del="${x.id}">${ICO.trash}${t("own_del")}</button></div>
-  ${st==="active"?`<div class="own-pm">${promoted(x)?`<span>🚀 ${x.pmUntil?tf("bo_active_until",{d:fmtDay(x.pmUntil)}):t("promo_badge")}</span><button class="btn btn-soft" type="button" data-boost="${x.id}">${t("bo_more")}</button>`:myReq("boost",x.id)?`<span>⏳ ${t("bo_pending")}</span>`:`<span>${t("bo_own_p")}</span><button class="btn btn-gold" type="button" data-boost="${x.id}">🚀 ${t("bo_cta_s")}</button>`}</div>`:""}</div>`}
+  ${st==="active"?`<div class="own-pm">${promoted(x)?`<span>${x.pmUntil?tf("bo_active_until",{d:fmtDay(x.pmUntil)}):t("promo_badge")}</span><button class="btn btn-soft" type="button" data-boost="${x.id}">${t("bo_more")}</button>`:myReq("boost",x.id)?`<span>⏳ ${t("bo_pending")}</span>`:`<span>${t("bo_own_p")}</span><button class="btn btn-gold" type="button" data-boost="${x.id}">${t("bo_cta_s")}</button>`}</div>`:""}</div>`}
 function confirmSheet(tk,pk,okk,danger){return new Promise(res=>{const m=$("#cfModal"),ok=$("#cfOk"),no=$("#cfNo");
   $("#cfT").textContent=t(tk);$("#cfP").textContent=t(pk);ok.textContent=t(okk);no.textContent=t("cf_cancel");ok.classList.toggle("btn-danger",!!danger);
   const done=v=>{m.classList.remove("open");ok.onclick=no.onclick=m.onclick=null;res(v)};ok.onclick=()=>done(true);no.onclick=()=>done(false);m.onclick=e=>{if(e.target===m)done(false)};
@@ -3733,7 +3734,7 @@ function renderDeal(cid){
     <div class="dl-prog"><div class="dl-pt"><b>${t("dl_list")}</b><span class="num">${t("dl_progress").replace("{a}",done).replace("{b}",items.length)}</span></div><div class="fbar"><span style="width:${prc}%"></span></div></div>
     <div class="dl-items">${items.map(k=>{const v=st[k];const who=v&&v.by&&v.by!=="sys"?(OWNERS[v.by]||UNKNOWN).n.split(" ")[0]:"Brainstorm";
       return `<label class="dl-it ${v?"done":""}"><input type="checkbox" data-dl="${k}" ${v?"checked":""} ${k==="nda"?"disabled":""}><span class="dl-ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></span><span class="dl-tx"><b>${t("di_"+k)}</b>${v?`<small>${t("dl_by").replace("{n}",esc(who)).replace("{d}",fmtD(v.at))}</small>`:""}</span></label>`}).join("")}</div>
-    ${done===items.length?`<div class="deal-ok" style="align-self:stretch">🎉 ${t("dl_done")}</div>`:""}
+    ${done===items.length?`<div class="deal-ok" style="align-self:stretch">${t("dl_done")}</div>`:""}
     <div class="dr" id="drBox"></div>
    </div>
    <aside class="dl-side">
