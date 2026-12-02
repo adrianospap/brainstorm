@@ -1568,17 +1568,21 @@ button.am-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px -16px var(
 }
 .ad-pm .ad-row{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 2px!important;box-shadow:none!important}.ad-pm .ad-row:last-child{border-bottom:0!important}
 .ad-pm .row3 .field{display:grid;grid-template-rows:1fr auto;align-items:end}
-/* ---------- mobile: crisp top, stable floating bottom bar ---------- */
+/* ---------- mobile: fixed crisp top, fixed floating liquid-glass bottom bar ---------- */
 @media (max-width:760px){
   html,body{overscroll-behavior:none}
-  .top,html[data-theme] .top{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)!important;border-bottom:0!important}
+  html{background:var(--bg)}
+  body{padding-top:var(--toph,0px)}
+  .top,html[data-theme] .top{position:fixed!important;top:0;left:0;right:0;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 1px 0 var(--line)!important;border-bottom:0!important;transform:translate3d(0,0,0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+  .top>.wrap{min-height:58px;display:flex;flex-direction:column;justify-content:center}
   .searchbar,html[data-theme] .searchbar{background:var(--s1)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;border:1px solid var(--line2)!important}
   .glass,.tag,.prem,.panel,.banner,.ocard,.lang,.sel,.toggle,.btn-soft,.mini,.locked,.fgroup,.inbox,.plan{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .tabbar,html[data-theme] .tabbar{left:14px!important;right:14px!important;bottom:calc(6px + env(safe-area-inset-bottom) * .4)!important;border-radius:28px!important;padding:7px 6px!important;
-    border:1px solid var(--lg-bd)!important;background:linear-gradient(180deg,rgba(38,38,43,.97),rgba(16,16,18,.97))!important;
-    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.45)!important;
-    transform:translate3d(0,0,0)!important;-webkit-transform:translate3d(0,0,0)!important;transition:none!important;will-change:auto!important}
-  html[data-theme="light"] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(247,244,238,.98))!important;border-color:rgba(0,0,0,.07)!important;box-shadow:inset 0 1px 0 #fff,0 12px 30px rgba(70,52,20,.16)!important}
+  .tabbar,html[data-theme] .tabbar{position:fixed!important;left:14px!important;right:14px!important;top:auto!important;bottom:calc(6px + env(safe-area-inset-bottom) * .4)!important;border-radius:28px!important;padding:7px 6px!important;
+    border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,rgba(46,46,52,.62),rgba(18,18,20,.72))!important;
+    -webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.45)!important;
+    transform:translate3d(0,0,0)!important;-webkit-transform:translate3d(0,0,0)!important;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:none!important;will-change:auto!important}
+  html[data-theme="light"] .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(250,247,241,.6))!important;border-color:rgba(255,255,255,.85)!important;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.05),0 12px 30px rgba(70,52,20,.16)!important}
   .tabbar button:active{transform:none!important}
   .tabbar button.on::before{inset:-4px 6px;border-radius:20px}
   body:not(.chatting) .view{padding-bottom:calc(100px + env(safe-area-inset-bottom) * .4)!important}
@@ -4282,6 +4286,7 @@ $("#instGo").addEventListener("click",async()=>{if(!(await doInstall()))openInst
 $("#inNow").addEventListener("click",doInstall);
 $("#instX").addEventListener("click",()=>{$("#installBar").hidden=true;document.body.classList.remove("ibar");try{localStorage.setItem("bs_inst","1")}catch(e){}});
 
+{const tp=document.querySelector(".top");const setH=()=>document.documentElement.style.setProperty("--toph",tp.offsetHeight+"px");setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(tp);addEventListener("resize",setH)}
 async function boot(){
   badges();i18n();
   try{if(location.hash==="#welcome"||(!localStorage.getItem("bs_intro")&&(!location.hash||location.hash==="#home")))openLanding()}catch(e){}
