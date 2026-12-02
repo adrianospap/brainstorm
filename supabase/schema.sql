@@ -694,6 +694,30 @@ do $$ begin
   alter table public.listings add constraint listings_pat_chk check (pat is null or (jsonb_typeof(pat) = 'object' and char_length(pat::text) <= 300 and coalesce(pat->>'st','filed') in ('filed','granted')));
 exception when duplicate_object then null; end $$;
 
+-- ---------- Ασφάλεια: ποιος μπορεί να καλεί τις λειτουργίες ----------
+alter function public.listings_guard() set search_path = public;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.block_banned() from public, anon, authenticated;
+revoke execute on function public.listings_guard() from public, anon, authenticated;
+revoke execute on function public.admin_set_user(uuid, boolean, boolean, boolean) from public, anon;
+revoke execute on function public.admin_stats() from public, anon;
+revoke execute on function public.admin_users() from public, anon;
+revoke execute on function public.can_offer(uuid) from public, anon;
+revoke execute on function public.create_conversation(bigint, uuid[], boolean) from public, anon;
+revoke execute on function public.doc_member(text) from public, anon;
+revoke execute on function public.has_profile() from public, anon;
+revoke execute on function public.is_member(uuid) from public, anon;
+revoke execute on function public.set_deal_item(uuid, text, boolean) from public, anon;
+grant execute on function public.admin_set_user(uuid, boolean, boolean, boolean) to authenticated;
+grant execute on function public.admin_stats() to authenticated;
+grant execute on function public.admin_users() to authenticated;
+grant execute on function public.can_offer(uuid) to authenticated;
+grant execute on function public.create_conversation(bigint, uuid[], boolean) to authenticated;
+grant execute on function public.doc_member(text) to authenticated;
+grant execute on function public.has_profile() to authenticated;
+grant execute on function public.is_member(uuid) to authenticated;
+grant execute on function public.set_deal_item(uuid, text, boolean) to authenticated;
+
 -- ---------- Αγγελίες παρουσίασης (12) ----------
 insert into public.listings (id,owner_id,demo_owner,demo_age,type,seek,amount,eq,sec,reg,title,descr,img,prem,early,an,rev,since) values (1,null,'o2',0.2,'startup','inv',120000,20,'agri','thessaly','{"el":"AgriSense: αισθητήρες υγρασίας για ελαιώνες","en":"AgriSense: moisture sensors for olive groves"}'::jsonb,'{"el":"Αισθητήρες εδάφους και εφαρμογή που λέει στον παραγωγό πότε να ποτίσει. Μειώνει την κατανάλωση νερού έως 30%. Τα χρήματα πάνε σε παραγωγή 2.000 αισθητήρων.","en":"Soil sensors and an app that tells growers when to water. Cuts water use by up to 30%. Funds go to producing 2,000 sensors."}'::jsonb,'img/l1.jpg',true,false,'{"b":"rev_f","m":95000,"mult":[3,7],"exit":true,"risk":4}'::jsonb,null,null) on conflict (id) do nothing;
 insert into public.listing_secrets (listing_id,items) values (1,'{"el":["40 παραγωγοί σε πιλοτική χρήση","Έσοδα 2025: 38.000 €, πρόβλεψη 2026: 95.000 €","Συμφωνία διανομής με συνεταιρισμό Λάρισας"],"en":["40 growers in pilot use","2025 revenue: €38,000, 2026 forecast: €95,000","Distribution deal with a Larissa co-op"]}'::jsonb) on conflict (listing_id) do nothing;
