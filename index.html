@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<script>(function(){try{var t=localStorage.getItem("bs_theme")||"light";if(t==="light"){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F5F2EB");document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content","default")}}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem("bs_theme")||((window.matchMedia&&(matchMedia("(max-width:760px)").matches||matchMedia("(display-mode: standalone)").matches))?"dark":"light");if(t==="light"){document.documentElement.setAttribute("data-theme","light");document.querySelector('meta[name="theme-color"]').setAttribute("content","#F5F2EB");document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute("content","default")}}catch(e){}})()</script>
 <meta name="apple-mobile-web-app-title" content="Brainstorm">
 <meta name="description" content="Brainstorm: το ελληνικό marketplace για ιδέες, startups και επιχειρήσεις.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1594,6 +1594,10 @@ body>footer,body>header,body>.annc{flex-shrink:0}
   body:not(.chatting) .view{padding-bottom:calc(100px + env(safe-area-inset-bottom) * .4)!important}
   .installbar{bottom:calc(82px + env(safe-area-inset-bottom) * .4)!important}
   footer{margin-top:calc(-90px - env(safe-area-inset-bottom) * .4)!important;padding-bottom:calc(92px + env(safe-area-inset-bottom) * .4)!important}
+}
+/* installed app: keep logo & search clear of the iOS top edge blur */
+@media (max-width:760px) and (display-mode:standalone){
+  .top,html[data-theme] .top{padding-top:calc(env(safe-area-inset-top) + 12px)!important}
 }
 </style>
 </head>
