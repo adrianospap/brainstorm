@@ -1727,6 +1727,8 @@ body.docv-open .tabbar{display:none!important}
       </div>
       <div class="banner-art" id="bannerArt"></div>
     </div>
+    <a class="va-promo" href="#val"><span class="va-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span class="va-tx"><b data-i18n="va_home_t"></b><small data-i18n="va_home_p"></small></span><span class="btn btn-gold" data-i18n="va_home_b"></span></a>
+    <div id="pmStrip"></div>
     <div class="tools">
       <h2 id="feedTitle"></h2>
       <button class="fbtn" type="button" id="fOpen"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-i18n="filters"></span><i id="fCount" hidden></i></button>
@@ -1751,8 +1753,6 @@ body.docv-open .tabbar{display:none!important}
     <h2 class="hm-t" data-i18n="hmore_t"></h2>
     <div class="statbar" id="statbar"></div>
     <div class="ticker" id="ticker"></div>
-    <a class="va-promo" href="#val"><span class="va-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span><span class="va-tx"><b data-i18n="va_home_t"></b><small data-i18n="va_home_p"></small></span><span class="btn btn-gold" data-i18n="va_home_b"></span></a>
-    <div id="pmStrip"></div>
     </div>
   </section>
 
@@ -2557,7 +2557,7 @@ function renderHome(){
   {const pr=false?all().filter(x=>promoted(x)&&inFeed(x)&&canSee(x)).sort((a,b)=>a.age-b.age).slice(0,4):[];
    $("#promoStrip").innerHTML=pr.length?`<div class="topsec promo-sec"><div class="top-h"><div><h2>${t("promo_t")}</h2><p>${t("promo_p")}</p></div><button class="btn btn-soft" type="button" data-boost="0">${t("bo_cta")}</button></div><div class="grid top-grid">${pr.map(x=>card(x)).join("")}</div></div>`:""}
   $("#count").textContent=l.length===1?t("count1"):t("count").replace("{n}",l.length);
-  {const rm=plain&&!fc&&!HOME_ALL&&!(BACKEND&&!SV.ready);$("#rows").hidden=!rm;$("#grid").hidden=rm;$("#count").hidden=rm;
+  {const rm=plain&&!fc&&!HOME_ALL&&!(BACKEND&&!SV.ready)&&matchMedia("(max-width:760px)").matches;$("#rows").hidden=!rm;$("#grid").hidden=rm;$("#count").hidden=rm;
    $("#rows").innerHTML=rm?homeRows():(HOME_ALL&&plain?`<button class="hr-back" type="button" data-rowback>‹ ${t("hr_back")}</button>`:"");if(!rm&&HOME_ALL&&plain)$("#rows").hidden=false;if(rm)requestAnimationFrame(hrArrows)}
   $("#grid").innerHTML=BACKEND&&!SV.ready?`<div class="empty"><b>${t("loading")}</b></div>`:l.length?l.map(card).join(""):emptyBox("empty_t","empty_p");
   const picks=[byId(1),byId(8),byId(4)].filter(Boolean);
@@ -4151,6 +4151,7 @@ function badges(){
 }
 function searchPh(){const q=$("#q");if(q)q.placeholder=t(window.matchMedia("(max-width:1040px)").matches?"search_ph_m":"search_ph")}
 window.addEventListener("resize",()=>{clearTimeout(window.__sph);window.__sph=setTimeout(searchPh,150)});
+{const mq=matchMedia("(max-width:760px)");const f=()=>{if(route.v==="home")renderHome()};mq.addEventListener?mq.addEventListener("change",f):mq.addListener(f)}
 function i18n(){
   document.documentElement.lang=S.lang;
   $$("[data-i18n]").forEach(el=>el.textContent=t(el.dataset.i18n));
