@@ -1568,6 +1568,10 @@ button.am-kpi:hover{transform:translateY(-2px);box-shadow:0 10px 26px -16px var(
 }
 .ad-pm .ad-row{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:12px 2px!important;box-shadow:none!important}.ad-pm .ad-row:last-child{border-bottom:0!important}
 .ad-pm .row3 .field{display:grid;grid-template-rows:1fr auto;align-items:end}
+/* ---------- footer always at the bottom ---------- */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body>main{flex:1 0 auto;width:100%}
+body>footer,body>header,body>.annc{flex-shrink:0}
 /* ---------- mobile: fixed crisp top, fixed floating liquid-glass bottom bar ---------- */
 @media (max-width:760px){
   html,body{overscroll-behavior:none}
