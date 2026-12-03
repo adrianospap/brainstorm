@@ -470,11 +470,12 @@ html,body{background:var(--bg)}
   .cats{display:none!important}
   .top-row .brand img{width:24px}
   /* home */
-  .catic{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 18px;padding:2px 14px 4px}
+  .catic{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 18px;padding:2px 14px 4px}
   .catic::-webkit-scrollbar{display:none}
   .ci{flex:none;display:grid;justify-items:center;gap:6px;font-size:11.5px;font-weight:500;color:var(--muted);width:66px;text-align:center;line-height:1.2}
   .ci span{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:var(--text);background:linear-gradient(135deg,rgba(var(--fg),.1),rgba(var(--fg),.03));border:1px solid var(--glass-edge);box-shadow:var(--glass-shine)}
   .ci.on{color:var(--text)}
+  .ci em{font-style:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;hyphens:none;max-width:100%}
   .ci.on span{background:var(--gold-grad);color:#111;border-color:transparent}
   .banner{margin-bottom:22px;border-radius:18px}
   .banner-txt{padding:20px;gap:10px}
@@ -1391,7 +1392,7 @@ html[data-theme="light"] .secmenu{box-shadow:0 24px 60px rgba(60,45,20,.18)}
 @media (max-width:860px){.cat{padding:0 10px;font-size:13.5px}}
 @media (max-width:700px){
   .catic{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 30px),transparent);padding-right:34px!important}
-  .ci{width:auto!important;min-width:64px;max-width:96px;white-space:nowrap}
+  .ci{width:72px!important;flex:0 0 72px;white-space:normal}
 }
 @media (min-width:701px) and (max-width:1040px){.searchbar{min-width:0}.top-row{gap:12px}.top-actions{flex:none;gap:4px}}
 @media (min-width:701px) and (max-width:860px){.top-row .wordmark{display:none}.flags.desk{gap:4px}}
@@ -2588,7 +2589,7 @@ function analysisInner(x,r){const a=r.a,sale=x.seek==="sale";
 const F={cat:"all",sec:null,q:"",budget:"any",reg:"all",ver:false,ready:false,help:"any",sort:"new"};
 function renderCats(){
   const ty=[["all","c_all"],["idea","c_idea"],["startup","c_startup"],["business","c_bus_s"],["invention","c_invention"]].map(([k,l])=>`<button class="cat" type="button" data-cat="${k}" aria-pressed="${route.v==="home"&&F.cat===k}">${t(l)}</button>`).join("");
-  const sv=SVGI,on=v=>route.v===v?' aria-current="page"':"",sm=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<button type="button" class="sm-i" data-sec="${k}" aria-pressed="${F.sec===k}">${sv(v.ic)}<span>${loc(v)}</span></button>`).join("");
+  const sv=SVGI,on=v=>route.v===v?' aria-current="page"':"",sm=secKeys().sort((a,b)=>a==="other"?1:b==="other"?-1:secShort(a).localeCompare(secShort(b),S.lang)).map(k=>[k,SECTORS[k]]).map(([k,v])=>`<button type="button" class="sm-i" data-sec="${k}" aria-pressed="${F.sec===k}">${sv(v.ic)}<span>${loc(v)}</span></button>`).join("");
   const open=!!($("#secMenu")&&!$("#secMenu").hidden);
   $("#cats").innerHTML=`<div class="cats-l">${ty}<a class="cat cat-pt" href="#partners"${on("partners")}>${t("nav_partners")}</a></div>
    <div class="cats-r"><div class="secdd"><button class="cat secbtn" type="button" id="secBtn" aria-haspopup="true" aria-expanded="${open}" aria-pressed="${route.v==="home"&&!!F.sec}">${route.v==="home"&&F.sec?loc(SECTORS[F.sec]):t("sec_all")}<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2628,7 +2629,7 @@ function hrArrows(){document.querySelectorAll("#rows .hrow").forEach(r=>{const t
 function renderHome(){
   renderCats();try{renderPulse()}catch(e){console.error(e)}
   const ti={all:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",idea:"M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z",startup:"M5 19l4-4M14 4c3 0 6 3 6 6l-7 7-6-6 7-7zM9 15l-3 1 1-3",business:"M4 10l1.5-5h13L20 10M4 10h16v10H4zM9 20v-5h6v5",invention:"M13 2L4 14h7l-1 8 9-12h-7z"};
-  $("#catic").innerHTML=[["all","c_all"],["idea","c_idea"],["startup","c_startup"],["business","c_bus_s"],["invention","c_invention"]].map(([k,l])=>`<button type="button" class="ci ${F.cat===k&&(k!=="all"||!F.sec)?"on":""}" data-cat="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ti[k]}"/></svg></span>${t(l)}</button>`).join("")+`<a class="ci" href="#partners"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a3 3 0 100-6M17.5 14c2 .5 3.5 2.2 3.5 5"/></svg></span>${t("nav_partners")}</a>`+Object.entries(SECTORS).map(([k,v])=>`<button type="button" class="ci ${F.sec===k?"on":""}" data-sec="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${v.ic}"/></svg></span>${loc(v)}</button>`).join("");
+  $("#catic").innerHTML=[["all","c_all"],["idea","c_idea"],["startup","c_startup"],["business","c_bus_s"],["invention","c_invention"]].map(([k,l])=>`<button type="button" class="ci ${F.cat===k&&(k!=="all"||!F.sec)?"on":""}" data-cat="${k}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${ti[k]}"/></svg></span>${t(l)}</button>`).join("")+`<a class="ci" href="#partners"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a3 3 0 100-6M17.5 14c2 .5 3.5 2.2 3.5 5"/></svg></span>${t("nav_partners")}</a>`+secKeys().sort((a,b)=>a==="other"?1:b==="other"?-1:secShort(a).localeCompare(secShort(b),S.lang)).map(k=>[k,SECTORS[k]]).map(([k,v])=>`<button type="button" class="ci ${F.sec===k?"on":""}" data-sec="${k}" title="${loc(v)}"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${v.ic}"/></svg></span><em>${secShort(k)}</em></button>`).join("");
   const fc=(F.budget!=="any")+(F.reg!=="all")+(F.ver?1:0)+(F.ready?1:0)+(F.help!=="any")+(F.sort!=="new");{const h=$("#fHelp");if(h)h.innerHTML=`<option value="any">${t("hp_any")}</option>`+HELP_K.map(k=>`<option value="${k}" ${F.help===k?"selected":""}>${t("hp_f").replace("{h}",t("hp_"+k))}</option>`).join("")}$("#fCount").hidden=!fc;$("#fCount").textContent=fc;
   $("#feedTitle").textContent=F.q?t("feed_q").replace("{q}",F.q):F.sec&&F.cat!=="all"?t("c_"+F.cat)+" · "+loc(SECTORS[F.sec]):F.sec?loc(SECTORS[F.sec]):F.cat!=="all"?t("c_"+F.cat):t("feed_all");
   $("#banner").style.display=(F.q||F.cat!=="all"||F.sec)?"none":"";
@@ -2654,7 +2655,7 @@ function renderHome(){
 function fillSelects(){
   $("#fRegion").innerHTML=`<option value="all">${t("r_all")}</option>`+REGIONS.map(r=>`<option value="${r[0]}">${S.lang==="el"?r[1]:r[2]}</option>`).join("");
   $("#fRegion").value=F.reg;
-  $("#sfSec").innerHTML=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
+  $("#sfSec").innerHTML=secKeys().sort((a,b)=>a==="other"?1:b==="other"?-1:secShort(a).localeCompare(secShort(b),S.lang)).map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
   $("#sfReg").innerHTML=REGIONS.map(r=>`<option value="${r[0]}">${S.lang==="el"?r[1]:r[2]}</option>`).join("");
 }
 
@@ -3542,7 +3543,7 @@ function vaCalc(){const sec=$("#vaSec").value||"food",rev=Math.max(0,+$("#vaRev"
   else return null;
   const rnd=v=>v>=1e5?Math.round(v/5000)*5000:v>=1e4?Math.round(v/1000)*1000:Math.round(v/100)*100;
   return {sec,rev,pr,since,P,lo:rnd(lo),hi:rnd(hi),mid:rnd((lo+hi)/2),why,base,revOnly:!(P>0)}}
-function vaRun(){if(!$("#vaSec").options.length)$("#vaSec").innerHTML=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
+function vaRun(){if(!$("#vaSec").options.length)$("#vaSec").innerHTML=secKeys().sort((a,b)=>a==="other"?1:b==="other"?-1:secShort(a).localeCompare(secShort(b),S.lang)).map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
   $$("#vaKind [data-vk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vk===VA.k));$$("#vaTrend [data-vt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vt===VA.tr));
   const r=vaCalc(),el=$("#vaRes");
   if(!r){el.innerHTML=`<small class="dl-k">${t("va_res")}</small><div class="va-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><p>${t("va_need")}</p></div>`;$("#vaSim").innerHTML="";return}
@@ -4512,6 +4513,8 @@ $("#inNow").addEventListener("click",doInstall);
 $("#instX").addEventListener("click",()=>{$("#installBar").hidden=true;document.body.classList.remove("ibar");try{localStorage.setItem("bs_inst","1")}catch(e){}});
 
 {const tp=document.querySelector(".top");const setH=()=>document.documentElement.style.setProperty("--toph",tp.offsetHeight+"px");setH();if(window.ResizeObserver)new ResizeObserver(setH).observe(tp);addEventListener("resize",setH)}
+const SEC_SHORT={el:{tech:"Τεχνολογία",health:"Υγεία",realty:"Ακίνητα",energy:"Ενέργεια",fnb:"Τρόφιμα",industry:"Βιομηχανία",logistics:"Logistics",beauty:"Ομορφιά",fintech:"Fintech",media:"Media",fashion:"Μόδα",platforms:"Πλατφόρμες",cafe:"Καφέ & Μπαρ"},en:{food:"Food",tech:"Tech",agri:"Agri",health:"Health",cafe:"Cafés",realty:"Real estate",energy:"Energy",fnb:"F&B",industry:"Industry",logistics:"Logistics",beauty:"Beauty",fintech:"Fintech",media:"Media",fashion:"Fashion",platforms:"Platforms"}};
+const secShort=k=>(SEC_SHORT[S.lang]||{})[k]||loc(SECTORS[k]);
 async function boot(){
   badges();i18n();
   try{if(location.hash==="#welcome"||(!localStorage.getItem("bs_intro")&&(!location.hash||location.hash==="#home")))openLanding()}catch(e){}
