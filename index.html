@@ -1693,6 +1693,29 @@ html[data-theme="light"] .wc-pill{color:#7E5F22;background:rgba(205,174,110,.18)
 .preview{min-width:0}.preview .card,.preview #sfPreview{min-width:0;max-width:100%}.card{min-width:0}
 @media (min-width:761px) and (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media (min-width:761px) and (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+/* ---------- desktop carousel rows (side arrows) & bigger cards ---------- */
+@media (min-width:761px){
+  .wrap{max-width:1400px}
+  .hrow-wrap{position:relative}
+  .hrow-track>.card{flex:0 0 calc((100% - 60px)/4)!important}
+  .hrow-track{gap:20px;padding:4px 2px 14px}
+  .hr-side{position:absolute;top:calc(50% - 30px);transform:translateY(-50%);z-index:3;width:48px;height:48px;border-radius:50%;display:grid!important;place-items:center;background:var(--wc-bg);color:var(--text);border:1px solid var(--line2)!important;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .2s,transform .2s}
+  .hr-side.prev{left:-20px}.hr-side.next{right:-20px}
+  .hr-side:hover{transform:translateY(-50%) scale(1.06)}
+  .hr-side:disabled{opacity:0;pointer-events:none}
+  .card .cover{aspect-ratio:2/1!important}
+  .wc-b{padding:15px 16px 12px}
+  .wc-b h3{font-size:17px!important}
+  .wc-d{font-size:14px}
+  .wc-pill{min-width:66px;padding:7px 11px;border-radius:11px}.wc-pill b{font-size:14.5px}.wc-pill small{font-size:12px}
+  .wc-f{margin:0 16px;padding:10px 0 14px;font-size:13.5px}
+  .hrow-h h3{font-size:22px;font-weight:700}
+}
+@media (min-width:761px) and (max-width:1100px){.hrow-track>.card{flex-basis:calc((100% - 40px)/3)!important}}
+@media (min-width:761px) and (max-width:860px){.hrow-track>.card{flex-basis:calc((100% - 20px)/2)!important}}
+@media (max-width:760px){.hr-side{display:none!important}}
+@media (min-width:1500px){.wrap{max-width:1640px}}
+@media (min-width:761px){.card .cover{aspect-ratio:1.85/1!important}.wc-b h3{font-size:18px!important}.wc-d{font-size:14.5px}.wc-b{padding:16px 18px 13px}.wc-f{margin:0 18px;padding:11px 0 15px;font-size:14px}.wc-pill b{font-size:15px}.hr-side{width:52px;height:52px}}
 /* ---------- document viewer ---------- */
 .docv{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg)}
 .docv[hidden]{display:none}
@@ -2567,7 +2590,7 @@ let HOME_ALL=false;
 function homeRows(){const base=all().filter(x=>inFeed(x)&&canSee(x)),byAge=[...base].sort((a,b)=>a.age-b.age);
   const R=[["promo",t("hr_promo"),byAge.filter(promoted)],["new",t("hr_new"),byAge.slice(0,12)],["idea",t("c_idea"),byAge.filter(x=>x.type==="idea")],["startup",t("c_startup"),byAge.filter(x=>x.type==="startup")],["business",t("c_bus_s"),byAge.filter(x=>x.type==="business")],["invention",t("c_invention"),byAge.filter(x=>x.type==="invention")],["partner",t("hr_partner"),byAge.filter(x=>x.seek==="partner")]];
   const arr=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?"M15 18l-6-6 6-6":"M9 18l6-6-6-6"}"/></svg>`;
-  return R.filter(r=>r[2].length).map(([k,title,L])=>`<section class="hrow" aria-label="${esc(title)}"><div class="hrow-h"><h3>${esc(title)} <em>${L.length}</em></h3><div class="hrow-a"><button class="hr-arr" type="button" data-hr="-1" aria-label="‹">${arr(-1)}</button><button class="hr-arr" type="button" data-hr="1" aria-label="›">${arr(1)}</button><button class="hr-all" type="button" data-rowall="${k}">${t("hr_all")} ›</button></div></div><div class="hrow-track">${L.map(card).join("")}</div></section>`).join("")}
+  return R.filter(r=>r[2].length).map(([k,title,L])=>`<section class="hrow" aria-label="${esc(title)}"><div class="hrow-h"><h3>${esc(title)} <em>${L.length}</em></h3><div class="hrow-a"><button class="hr-all" type="button" data-rowall="${k}">${t("hr_all")} ›</button></div></div><div class="hrow-wrap"><button class="hr-arr hr-side prev" type="button" data-hr="-1" aria-label="‹">${arr(-1)}</button><div class="hrow-track">${L.map(card).join("")}</div><button class="hr-arr hr-side next" type="button" data-hr="1" aria-label="›">${arr(1)}</button></div></section>`).join("")}
 function hrArrows(){document.querySelectorAll("#rows .hrow").forEach(r=>{const tr=r.querySelector(".hrow-track"),a=r.querySelectorAll(".hr-arr");if(!tr||!a.length)return;const up=()=>{a[0].disabled=tr.scrollLeft<4;a[1].disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4};up();tr.onscroll=up})}
 function renderHome(){
   renderCats();try{renderPulse()}catch(e){console.error(e)}
@@ -2588,7 +2611,7 @@ function renderHome(){
   {const pr=false?all().filter(x=>promoted(x)&&inFeed(x)&&canSee(x)).sort((a,b)=>a.age-b.age).slice(0,4):[];
    $("#promoStrip").innerHTML=pr.length?`<div class="topsec promo-sec"><div class="top-h"><div><h2>${t("promo_t")}</h2><p>${t("promo_p")}</p></div><button class="btn btn-soft" type="button" data-boost="0">${t("bo_cta")}</button></div><div class="grid top-grid">${pr.map(x=>card(x)).join("")}</div></div>`:""}
   $("#count").textContent=l.length===1?t("count1"):t("count").replace("{n}",l.length);
-  {const rm=plain&&!fc&&!HOME_ALL&&!(BACKEND&&!SV.ready)&&matchMedia("(max-width:760px)").matches;$("#rows").hidden=!rm;$("#grid").hidden=rm;$("#count").hidden=rm;
+  {const rm=plain&&!fc&&!HOME_ALL&&!(BACKEND&&!SV.ready);$("#rows").hidden=!rm;$("#grid").hidden=rm;$("#count").hidden=rm;
    $("#rows").innerHTML=rm?homeRows():(HOME_ALL&&plain?`<button class="hr-back" type="button" data-rowback>‹ ${t("hr_back")}</button>`:"");if(!rm&&HOME_ALL&&plain)$("#rows").hidden=false;if(rm)requestAnimationFrame(hrArrows)}
   $("#grid").innerHTML=BACKEND&&!SV.ready?`<div class="empty"><b>${t("loading")}</b></div>`:l.length?l.map(card).join(""):emptyBox("empty_t","empty_p");
   const picks=[byId(1),byId(8),byId(4)].filter(Boolean);
