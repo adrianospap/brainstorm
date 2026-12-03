@@ -2536,7 +2536,10 @@ const fresh=()=>({lang:"el",premium:false,prof:null,outs:{},rounds:BACKEND?{}:Ob
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 const avS=o=>{const u=o&&safeImg(o.img);return u?`background:${o.c} url('${u}') center/cover no-repeat`:`background:${o?o.c:"#8E8C87"}`};
 const avI=o=>o&&safeImg(o.img)?"":(o?o.i:"?");
-const safeImg=u=>typeof u==="string"&&(/^https:\/\/[^\s"'()\\]+$/.test(u)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u))?u:null;
+const safeImg=u=>typeof u==="string"&&(/^https:\/\/[^\s"'()<>\\`]+$/.test(u)||/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(u))?u:null;
+const imgUrl=u=>{const v=safeImg(u)||(typeof u==="string"&&/^(blob:https?:\/\/[^\s"'<>]+|img\/l\d{1,3}\.jpg)$/.test(u)?u:null);return v?esc(v):""};
+const mpCols=()=>ME?"*":"user_id,role,headline,region,sectors,bio,linkedin,partner,seek,updated_at";
+const safeHref=u=>typeof u==="string"&&/^https?:\/\/[^\s"'<>()\\`]+$/i.test(u)?u:null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(!S.rounds)S.rounds={};if(!S.outs)S.outs={};
 (S.mine||[]).forEach(x=>{if(x.video&&String(x.video).startsWith("blob:")){x.video=null;x.vdur=null}});
@@ -2551,7 +2554,7 @@ const t=k=>(T[S.lang][k]??k);
 const loc=o=>typeof o==="string"?o:(o[S.lang]??o.el);
 const eur=n=>{const s=new Intl.NumberFormat(S.lang==="el"?"el-GR":"en-IE",{maximumFractionDigits:0}).format(Math.round(n));return S.lang==="el"?s+" €":"€"+s};
 const pct=n=>(S.lang==="el"?String(+(+n).toFixed(1)).replace(".",","):String(+(+n).toFixed(1)))+"%";
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const regName=r=>{const x=REGIONS.find(a=>a[0]===r);return x?(S.lang==="el"?x[1]:x[2]):""};
 const ago=a=>a<0.05?t("now"):a<1?t("h_ago").replace("{n}",Math.max(1,Math.round(a*24))):Math.round(a)===1?t("d_ago1"):t("d_ago").replace("{n}",Math.round(a));
 const UNKNOWN={n:"—",i:"?",c:"#5F5E5A",y:2026,h:{el:"—",en:"—"},v:false};
@@ -2559,7 +2562,7 @@ const ownerOf=x=>OWNERS[x.o]||UNKNOWN;
 
 /* cover art: matte, sector-tinted, deterministic */
 function art(x,cls="art"){
-  if(x.img)return `<img class="${cls}" src="${x.img}" alt="${esc(loc(x.t))}" loading="lazy" decoding="async">`;
+  if(imgUrl(x.img))return `<img class="${cls}" src="${imgUrl(x.img)}" alt="${esc(loc(x.t))}" loading="lazy" decoding="async">`;
   const sec=SECTORS[x.sec]||SECTORS.services,[h,sat]=sec.h,id="g"+x.id+cls.replace(/\W/g,"");
   let seed=x.id*9301+49297;const rnd=()=>((seed=(seed*9301+49297)%233280)/233280);
   const rings=Array.from({length:5},(_,i)=>`<circle cx="${70+rnd()*60}%" cy="${10+rnd()*40}%" r="${60+i*46}" fill="none" stroke="hsla(${h},${sat}%,70%,${0.07-i*0.01})" stroke-width="1"/>`).join("");
@@ -2913,7 +2916,7 @@ function renderMessages(cid){
 let sfPr={roles:[],commit:"part",offer:["equity"]},sfStage=null,sfUof=[],sfDeal="equity",sfType="idea",sfImg=null,sfFile=null,sfVid=null,sfVidFile=null,sfVidDur=null;
 function clearVid(){if(sfVid&&sfVid.startsWith("blob:")&&!all().some(x=>x.video===sfVid))URL.revokeObjectURL(sfVid);sfVid=null;sfVidFile=null;sfVidDur=null;$("#sfVideo").value="";renderVidBox()}
 function renderVidBox(){const b=$("#sfVidBox");if(!sfVid){b.innerHTML="";$("#sfVidPick").hidden=false;return}
-  $("#sfVidPick").hidden=true;b.innerHTML=`<div class="vidprev"><video src="${sfVid}" controls playsinline preload="metadata"></video><div class="vp-f"><span class="num">▶ ${mmss(sfVidDur)}</span><button class="btn btn-soft" type="button" id="sfVidRm">${t("v_remove")}</button></div>${BACKEND?"":`<small class="muted">${t("v_local")}</small>`}</div>`;
+  $("#sfVidPick").hidden=true;b.innerHTML=`<div class="vidprev"><video src="${imgUrl(sfVid)||esc(safeHref(sfVid)||"")}" controls playsinline preload="metadata"></video><div class="vp-f"><span class="num">▶ ${mmss(sfVidDur)}</span><button class="btn btn-soft" type="button" id="sfVidRm">${t("v_remove")}</button></div>${BACKEND?"":`<small class="muted">${t("v_local")}</small>`}</div>`;
   $("#sfVidRm").onclick=()=>{clearVid();sfSync()}}
 function sfSync(){
   setTimeout(()=>{const h=scoreHtml(sfDraft(),true),el=$("#sfScore"),em=$("#sfScoreM");if(el)el.innerHTML=h;if(em)em.innerHTML=h},0);
@@ -2975,7 +2978,7 @@ $("#sfVideo").addEventListener("change",e=>{const f=e.target.files&&e.target.fil
   v.onerror=()=>{toast(t("v_bad"));URL.revokeObjectURL(url);e.target.value=""};v.src=url});
 $("#sfPhoto").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;
   if(f.size>5*1024*1024){toast(t("e_photo"));e.target.value="";return}
-  sfFile=f;const r=new FileReader();r.onload=()=>{sfImg=r.result;$("#sfThumb").innerHTML=`<img src="${sfImg}" alt="">`;sfSync()};r.readAsDataURL(f)});
+  sfFile=f;const r=new FileReader();r.onload=()=>{sfImg=r.result;$("#sfThumb").innerHTML=`<img src="${imgUrl(sfImg)}" alt="">`;sfSync()};r.readAsDataURL(f)});
 $("#sellForm").addEventListener("submit",async e=>{
   e.preventDefault();if(needAuth())return;if(!editId&&requireProfile(false,()=>$("#sellForm").requestSubmit()))return;const d=sfDraft(),err=$("#sfErr");let m="";
   if($("#sfTitle").value.trim().length<6)m=t("e_title");else if(d.d.el.length<20)m=t("e_desc");else if(d.seek==="partner"&&!d.pr.roles.length)m=t("e_pr_roles");else if(d.seek==="partner"&&!d.pr.offer.length)m=t("e_pr_offer");
@@ -3174,7 +3177,7 @@ $("#uofRows").addEventListener("click",e=>{const x=e.target.closest("[data-ux]")
 $("#stgPick").addEventListener("click",e=>{const b=e.target.closest("[data-stg]");if(!b)return;sfStage=sfStage===b.dataset.stg?null:b.dataset.stg;sfSync()});
 function stageHtml(x){if(!x.stage&&!x.link)return"";const i=LSTAGES.indexOf(x.stage);
   return `<div class="sec"><h2>${t("lp_stage")}</h2>${i>=0?`<div class="stg">${LSTAGES.map((k,j)=>`<div class="${j<=i?"on":""} ${j===i?"cur":""}"><i></i><span>${stgL(x,k)}</span></div>`).join("")}</div>`:""}
-    ${x.link?`<a class="btn btn-soft lp-link" href="${esc(x.link)}" target="_blank" rel="noopener nofollow ugc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>${t("lp_sample")} · ${esc(x.link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])}</a>`:""}</div>`}
+    ${safeHref(x.link)?`<a class="btn btn-soft lp-link" href="${esc(safeHref(x.link))}" target="_blank" rel="noopener nofollow ugc"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg>${t("lp_sample")} · ${esc(x.link.replace(/^https?:\/\/(www\.)?/,"").split("/")[0])}</a>`:""}</div>`}
 function uofHtml(x){const L=(x.uof||[]).filter(r=>r&&r.p>0);if(!L.length||x.seek==="sale")return"";
   return `<div class="sec"><h2>${t("lp_uof")}</h2><div class="uof-bar">${L.map(r=>`<span style="flex:${r.p};background:${UOF_C[UOF_K.indexOf(r.k)]||"#999"}"></span>`).join("")}</div>
    <ul class="uof-lg">${L.map(r=>`<li><i style="background:${UOF_C[UOF_K.indexOf(r.k)]||"#999"}"></i><span>${t("uf_"+r.k)}</span><b class="num">${r.p}%</b><small class="num">${eur(Math.round(x.amount*r.p/100))}</small></li>`).join("")}</ul></div>`}
@@ -3202,7 +3205,7 @@ function interest(x){if(requireProfile(false,()=>interest(x)))return;const p=x.p
 /* people directory */
 const PT={tab:"l",role:"all",reg:"all"},SVP={list:null};
 function partnerPeople(){if(BACKEND)return SVP.list||[];return Object.keys(PROF_DEMO).filter(k=>{const p=PROF_DEMO[k];return p.partner&&p.partner.on}).map(k=>({k,p:PROF_DEMO[k]})).concat(S.prof&&S.prof.partner&&S.prof.partner.on?[{k:"me",p:S.prof}]:[])}
-async function loadPeople(){const {data,error}=await sb.from("member_profiles").select("*").limit(500);if(error){console.error(error);SVP.list=[];return}
+async function loadPeople(){const {data,error}=await sb.from("member_profiles").select(mpCols()).limit(500);if(error){console.error(error);SVP.list=[];return}
   const rows=(data||[]).filter(r=>r.partner&&r.partner.on);await fetchProfiles(rows.map(r=>r.user_id));
   SVP.list=rows.map(r=>{const k=ME&&r.user_id===ME.id?"me":"u:"+r.user_id;PROFS[k]=profFromRow(r);return{k,p:PROFS[k]}})}
 function renderPartners(){const v=$("#v-partners");
@@ -3233,7 +3236,7 @@ function openInvite(k){if(k==="me"){toast(t("inv_self"));return}if(needAuth())re
   const mine=all().filter(x=>x.o==="me"&&x.seek==="partner"&&live(x));
   if(!mine.length){toast(t("inv_none"));PREFILL={type:"idea",seek:"partner"};go("sell");return}
   if(mine.length===1){invitePerson(k,mine[0].id);return}
-  $("#invList").innerHTML=mine.map(x=>`<button type="button" class="inv-it" data-invl="${x.id}" data-invk="${k}"><img src="${x.img||""}" alt=""><span><b>${esc(loc(x.t))}</b><small>${roleChips((x.pr||{}).roles)}</small></span></button>`).join("");$("#invModal").classList.add("open")}
+  $("#invList").innerHTML=mine.map(x=>`<button type="button" class="inv-it" data-invl="${x.id}" data-invk="${k}"><img src="${imgUrl(x.img)}" alt=""><span><b>${esc(loc(x.t))}</b><small>${roleChips((x.pr||{}).roles)}</small></span></button>`).join("");$("#invModal").classList.add("open")}
 document.addEventListener("click",e=>{const i=e.target.closest("[data-invite]");if(i){openInvite(i.dataset.invite);return}
   const l=e.target.closest("[data-invl]");if(l){$("#invModal").classList.remove("open");invitePerson(l.dataset.invk,+l.dataset.invl);return}
   const it=e.target.closest("[data-interest]");if(it){const x=byId(+it.dataset.interest);if(x)interest(x)}});
@@ -3301,7 +3304,7 @@ async function admLoad(){if(!BACKEND)return;
   if(tasks.length){await Promise.all(tasks);if(route.v==="admin")renderAdmin()}}
 const AMI={ov:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',pm:'<path d="M12 2l3 6.5 7 .9-5.1 4.8 1.3 7L12 17.8 5.8 21.2l1.3-7L2 9.4l7-.9z"/>',ls:'<path d="M4 6h16M4 12h16M4 18h10"/>',us:'<circle cx="9" cy="8" r="4"/><path d="M1.5 21c0-4 3.4-7 7.5-7s7.5 3 7.5 7M17 4a4 4 0 010 8M22.5 21c0-3-1.7-5.5-4.5-6.5"/>',rp:'<path d="M5 21V4h11l-1.5 4L16 12H5"/>',tx:'<path d="M4 7V4h16v3M9 20h6M12 4v16"/>',st:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>',eye:'<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',pen:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',ok:'<path d="M20 6L9 17l-5-5"/>',x:'<path d="M18 6L6 18M6 6l12 12"/>',back:'<path d="M15 18l-6-6 6-6"/>',pause:'<path d="M8 5v14M16 5v14"/>',chev:'<path d="M9 18l6-6-6-6"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'};
 const amI=(k,z=18)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AMI[k]}</svg>`;
-const amThumb=x=>x.img?`<img src="${x.img}" alt="" loading="lazy">`:`<span class="am-ph t-${x.type}">${esc((loc(x.t)||"?").trim().charAt(0).toUpperCase())}</span>`;
+const amThumb=x=>imgUrl(x.img)?`<img src="${imgUrl(x.img)}" alt="" loading="lazy">`:`<span class="am-ph t-${x.type}">${esc((loc(x.t)||"?").trim().charAt(0).toUpperCase())}</span>`;
 function amCounts(L,R){const pend=(SVA.req||[]).filter(r=>r.status==="pending").length;return{pm:pend,rp:R.filter(r=>r.status==="open").length}}
 function renderAdmin(){const v=$("#v-admin");
   if(!isAdmin()){v.innerHTML=emptyBox("ad_denied_t","ad_denied_p");return}
@@ -3530,7 +3533,7 @@ function fillEdit(id){const x=byId(id);if(!x||x.o!=="me"){go("home");return}
   const fillSec=sx=>{if(editId!==id)return;const a=sx?loc(sx):[];$("#sfSecret").value=Array.isArray(a)?a.join("\n"):"";$("#sfCo").value=sx&&sx.co?sx.co:"";finFill(sx&&sx.fin);if(sx&&sx.fin)$("#kpiBox").open=true;sfSync()};
   if(BACKEND&&x.s===undefined){$("#sfSecret").value="";sb.from("listing_secrets").select("items").eq("listing_id",id).maybeSingle().then(({data})=>{x.s=data&&data.items?data.items:{el:[],en:[]};fillSec(x.s)})}else fillSec(x.s);
   sfImg=x.img||null;sfFile=null;sfVid=x.video||null;sfVidFile=null;sfVidDur=x.vdur||null;
-  $("#sfThumb").innerHTML=sfImg?`<img src="${sfImg}" alt="">`:PH_SVG;renderVidBox();sellTexts();$("#sfErr").hidden=true}
+  $("#sfThumb").innerHTML=sfImg?`<img src="${imgUrl(sfImg)}" alt="">`:PH_SVG;renderVidBox();sellTexts();$("#sfErr").hidden=true}
 function clearEdit(){if(!editId)return;editId=null;$("#sellForm").reset();sfHelp=[];sfPat={st:"granted",where:["gr"]};$("#kpiBox").open=false;sfType="idea";sfDeal="equity";sfPr={roles:[],commit:"part",offer:["equity"]};sfStage=null;sfUof=[];uofRender();sfImg=null;sfFile=null;sfVid=null;sfVidFile=null;sfVidDur=null;renderVidBox();$("#sfThumb").innerHTML=PH_SVG;sellTexts()}
 async function upFile(bucket,file){const ext=((file.name||"").split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
   const path=ME.id+"/"+Date.now()+"."+ext,up=await sb.storage.from(bucket).upload(path,file,{contentType:file.type||undefined});
@@ -3872,7 +3875,7 @@ function profFull(k,pp,oo){const p=pp||profOf(k),o=oo||OWNERS[k]||UNKNOWN;if(!p)
    <div class="pc-sec"><small>${t("pv_about")}</small><p>${esc(txtL(p.bio))}</p>${tags(p.secs,k=>SECTORS[k]?loc(SECTORS[k]):esc(k))}</div>
    ${p.inv?`<div class="pc-sec box"><small>${t("pv_inv")}</small><div class="pc-kv"><div><span>${t("pv_kind")}</span><b>${t("ik_"+p.inv.kind)}</b></div><div><span>${t("pv_amount")}</span><b class="num">${eur(p.inv.min)} – ${eur(p.inv.max)}</b></div></div>${tags(p.inv.offers,k=>t("io_"+k),"gold")}${past?`<p class="muted" style="margin-top:8px">${t("ip_pastl")}: ${esc(past)}</p>`:""}</div>`:""}
    ${p.seek?`<div class="pc-sec box"><small>${t("pv_seek")}</small><div class="pc-kv"><div><span>${t("pv_stage")}</span><b>${t("st_"+p.seek.stage)}</b></div>${p.seek.amount?`<div><span>${t("pv_amount")}</span><b class="num">${eur(p.seek.amount)}</b></div>`:""}</div>${tags(p.seek.needs,k=>t("nd_"+k),"gold")}${p.seek.skills&&p.seek.skills.length?`<p class="muted" style="margin:8px 0 6px">${t("pv_skills")}</p>${tags(p.seek.skills,k=>t("io_"+k))}`:""}</div>`:""}
-   ${p.link?`<a class="lnk" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link.replace(/^https?:\/\//,""))}</a>`:""}
+   ${safeHref(p.link)?`<a class="lnk" href="${esc(safeHref(p.link))}" target="_blank" rel="noopener">${esc(p.link.replace(/^https?:\/\//,""))}</a>`:""}
   </div>`}
 function openProfView(k){if(k&&k.startsWith("u:"))trackView("profile",k.slice(2));const ls=all().filter(x=>x.o===k&&(k==="me"?true:inFeed(x)));
   $("#pvBody").innerHTML=profFull(k)+(ls.length?`<div class="pc-sec"><small>${t("pv_listings")}</small><div class="pv-ls">${ls.map(x=>`<a href="#listing-${x.id}" data-mclose-link><span class="th">${art(x,"th")}</span><span><b>${esc(loc(x.t))}</b><small class="num">${eur(x.amount)}</small></span></a>`).join("")}</div></div>`:"");
@@ -4113,7 +4116,7 @@ const LD={open:false,three:null,raf:0,sraf:0,p:0,pv:0,mx:0,my:0,st:0,sm:false,wt
 function landData(){const L=all().filter(inFeed);
   const LI={idea:"M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z",startup:"M5 19l4-4M14 4c3 0 6 3 6 6l-7 7-6-6 7-7zM9 15l-3 1 1-3",business:"M4 10l1.5-5h13L20 10M4 10h16v10H4zM9 20v-5h6v5",invention:"M13 2L4 14h7l-1 8 9-12h-7z"};
   $("#ldChips").innerHTML=[["idea","c_idea"],["startup","c_startup"],["business","c_bus_s"],["invention","c_invention"]].map(([k,l])=>`<span class="lc"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${LI[k]}"/></svg>${t(l)}</span>`).join("");
-  {const x=byId(1)||L[0];if(x){const img=x.img?`<img src="${x.img}" alt="">`:art(x,"th");const a=x.amount,e=x.eq||20,o1=Math.round(a*.83/1000)*1000,o2=Math.round(a*.92/1000)*1000;
+  {const x=byId(1)||L[0];if(x){const img=imgUrl(x.img)?`<img src="${imgUrl(x.img)}" alt="">`:art(x,"th");const a=x.amount,e=x.eq||20,o1=Math.round(a*.83/1000)*1000,o2=Math.round(a*.92/1000)*1000;
    $("#ldDeal").innerHTML=`<div class="ldd-ph"><div class="ldd-top"><span class="ldd-th">${img}</span><div><b>${esc(loc(x.t))}</b><small>${t("asks")} ${eur(a)} ${t("for")} ${pct(e)}</small></div></div>
     <div class="ldd-m"><div class="ldd-v s1"><span class="ldd-vi">${img}</span><span class="ldd-pl"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg></span><em>${t("ldd_pitch")} · 1:52</em></div>
     <div class="ldd-o th s2"><small>${t("offer")}</small><b class="num">${eur(o1)} <i>${t("for")} ${pct(e)}</i></b></div>
@@ -4283,7 +4286,7 @@ document.addEventListener("click",e=>{
     if(!BACKEND&&needAuth())return;
     if(BACKEND&&x&&x.real){if(needAuth())return;ensureConv(x).then(id=>go("chat-"+id)).catch(err=>{console.error(err);toast(t("err_generic"))});return}
     const c=convFor(+ch.dataset.chat);save();go("chat-"+c.id);return}
-  const pl=e.target.closest("[data-play]");if(pl){const x=byId(+pl.dataset.play);if(x&&x.video){const c=$("#lpCover");c.innerHTML=`<video src="${x.video}" controls autoplay playsinline></video>`;c.classList.add("playing")}return}
+  const pl=e.target.closest("[data-play]");if(pl){const x=byId(+pl.dataset.play);if(x&&x.video){const c=$("#lpCover");c.innerHTML=`<video src="${esc(safeHref(x.video)||"")}" controls autoplay playsinline></video>`;c.classList.add("playing")}return}
   const sh=e.target.closest("[data-share]");if(sh){const u=location.href.split("#")[0]+"#listing-"+sh.dataset.share;
     (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(t("copied"))).catch(()=>toast(t("copy_fail").replace("{u}",u)));return}
   const dc=e.target.closest("[data-dlcopy]");if(dc){const c=convs().find(z=>z.id===dc.dataset.dlcopy),txt=c?dealSummary(c):"";
@@ -4453,7 +4456,7 @@ async function onSession(session){
     ME.admin=!!p.is_admin;ME.banned=!!p.banned;if(ME.banned)setTimeout(()=>toast(t("banned_msg")),800);
     SVS.d=null;SVS.p=null;ME.profile=p;regProfile(p);S.premium=!!p.premium&&(!p.premium_until||Date.parse(p.premium_until)>Date.now());await loadMyReq();
     {const r=await sb.from("member_profiles").select("*").eq("user_id",uid).maybeSingle();ME.prof=r.data?profFromRow(r.data):null}
-    const [f,n]=await Promise.all([sb.from("favorites").select("listing_id"),sb.from("nda_signatures").select("listing_id")]);
+    const [f,n]=await Promise.all([sb.from("favorites").select("listing_id"),sb.from("nda_signatures").select("listing_id").eq("user_id",ME.id)]);
     S.favs=(f.data||[]).map(r=>+r.listing_id);S.signed=(n.data||[]).map(r=>+r.listing_id);
   }else{ME=null;S.premium=false;S.favs=[];S.signed=[];SV.convs=[];OWNERS.me={n:t("guest"),i:"?",c:"#5F5E5A",y:2026,h:{el:"—",en:"—"},v:false}}
   await loadListings();
@@ -4464,7 +4467,7 @@ async function onSession(session){
 }
 function profFromRow(r){return{role:r.role,headline:r.headline||"",region:r.region||"",secs:r.sectors||[],bio:r.bio||"",link:r.linkedin||"",inv:r.inv||null,seek:r.seek||null,partner:r.partner||null}}
 async function fetchProfs(ids){ids=[...new Set(ids.filter(id=>id&&!(ME&&id===ME.id)&&!PROFS["u:"+id]))];if(!ids.length)return;
-  const {data}=await sb.from("member_profiles").select("*").in("user_id",ids);(data||[]).forEach(r=>{PROFS["u:"+r.user_id]=profFromRow(r)})}
+  const {data}=await sb.from("member_profiles").select(mpCols()).in("user_id",ids);(data||[]).forEach(r=>{PROFS["u:"+r.user_id]=profFromRow(r)})}
 async function saveProfServer(P){
   const row={user_id:ME.id,role:P.role,headline:P.headline,region:P.region,sectors:P.secs,bio:P.bio,linkedin:P.link||null,inv:P.inv,seek:P.seek,partner:P.partner||null,updated_at:new Date().toISOString()};
   const {error}=await sb.from("member_profiles").upsert(row,{onConflict:"user_id"});if(error){console.error(error);return false}
@@ -4475,7 +4478,7 @@ async function outServer(x,o){const {error}=await sb.from("round_outs").insert({
   if(error&&error.code!=="23505"){toast(t("err_generic"));return false}SV.myouts[x.id]=o;SV.rstats[x.id]=undefined;return true}
 async function loadRoundInfo(x){
   if(x.o==="me"){const {data}=await sb.from("round_outs").select("user_id,reason,note").eq("listing_id",x.id);await fetchProfiles((data||[]).map(r=>r.user_id));await fetchProfs((data||[]).map(r=>r.user_id));SV.routs[x.id]=(data||[]).map(r=>({who:"u:"+r.user_id,reason:r.reason,note:r.note||""}))}
-  else{const [st,mo]=await Promise.all([sb.rpc("round_stats",{p_listing:x.id}),ME?sb.from("round_outs").select("reason,note").eq("listing_id",x.id).eq("user_id",ME.id).maybeSingle():Promise.resolve({data:null})]);
+  else{const [st,mo]=await Promise.all([ME?sb.rpc("round_stats",{p_listing:x.id}):Promise.resolve({data:null}),ME?sb.from("round_outs").select("reason,note").eq("listing_id",x.id).eq("user_id",ME.id).maybeSingle():Promise.resolve({data:null})]);
     SV.rstats[x.id]=st.data||{offers:0,outs:0};SV.myouts[x.id]=mo.data||null}
   SV.rload[x.id]=Date.now();if(route.v==="listing"&&route.p===x.id)renderListing(x.id)}
 function normDeal(d){d=d||{};Object.values(d).forEach(v=>{if(v&&v.by_id){v.by=ME&&v.by_id===ME.id?"me":"u:"+v.by_id;v.at=Date.parse(v.at_iso)||Date.now()}});return d}
@@ -4487,7 +4490,7 @@ async function loadSecrets(x){
   x.s=data&&data.items?data.items:{el:[],en:[]};if(route.v==="listing"&&route.p===x.id)renderListing(x.id);
 }
 async function signNdaServer(x){
-  const {error}=await sb.from("nda_signatures").insert({user_id:ME.id,listing_id:x.id});
+  const {error}=await sb.rpc("sign_nda",{p_listing:x.id,p_version:"v1"});
   if(error&&error.code!=="23505"){toast(t("err_generic"));return}
   if(!S.signed.includes(x.id))S.signed.push(x.id);x.s=undefined;renderListing(x.id);
 }
@@ -4506,8 +4509,7 @@ async function ensureConv(x){
 async function sendOfferServer(x,cid,amt,eq,msg){
   let sid=cid&&String(cid).startsWith("s")?String(cid).slice(1):null;
   if(!sid)sid=(await ensureConv(x)).slice(1);
-  await sb.from("messages").update({status:"countered"}).eq("conversation_id",sid).eq("kind","offer").eq("status","pending");
-  const r=await sb.from("messages").insert({conversation_id:sid,sender_id:ME.id,kind:"offer",amount:amt,eq:x.seek==="sale"?null:eq,status:"pending"});
+  const r=await sb.rpc("send_offer",{p_conv:sid,p_amount:amt,p_eq:x.seek==="sale"?null:(eq||null)});
   if(r.error)throw r.error;
   if(msg)await sb.from("messages").insert({conversation_id:sid,sender_id:ME.id,kind:"text",body:msg});
   await loadConvs();return "s"+sid;
@@ -4517,8 +4519,7 @@ async function sendTextServer(c,v){
   if(r.error){toast(t("err_generic"));return}await loadConvs();renderMessages(c.id);
 }
 async function setOfferStatusServer(c,mid,st){
-  const r=await sb.from("messages").update({status:st}).eq("id",mid);if(r.error){toast(t("err_generic"));return}
-  if(st==="accepted")await sb.from("messages").insert({conversation_id:c.sid,sender_id:ME.id,kind:"deal"});
+  const r=await sb.rpc("respond_offer",{p_msg:mid,p_status:st});if(r.error){console.error(r.error);toast(t("err_generic"));return}
   await loadConvs();renderMessages(c.id);
 }
 async function createGroupServer(lid,whoKeys){
@@ -4526,7 +4527,7 @@ async function createGroupServer(lid,whoKeys){
   interested(lid).forEach(p=>{if(p.off&&whoKeys.includes(p.who))commits[p.who.slice(2)]=p.off.amt});
   const {data,error}=await sb.rpc("create_conversation",{p_listing:lid,p_members:ids,p_group:true});
   if(error){toast(t("err_generic"));return}
-  await sb.from("messages").insert({conversation_id:data,sender_id:ME.id,kind:"sys",body:JSON.stringify({m:ids,c:commits})});
+  await sb.rpc("post_group_intro",{p_conv:data,p_body:JSON.stringify({m:ids,c:commits})});
   await loadConvs();go("chat-s"+data);
 }
 async function publishServer(d,file,vfile,btn){
