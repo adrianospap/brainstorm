@@ -1668,6 +1668,30 @@ html[data-theme="light"] .hr-all{color:#8A6A2E}
 }
 @media (hover:none){.hr-arr{display:none}}
 .hr-back{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 12px;height:36px}
+/* ---------- Wolt-style cards (desktop only) ---------- */
+.wc-b,.wc-f{display:none}
+@media (min-width:761px){
+:root{--wc-bg:#17171B;--wc-sh:0 1px 2px rgba(0,0,0,.3),0 10px 24px -12px rgba(0,0,0,.6)}
+html[data-theme="light"]{--wc-bg:#FFFFFF;--wc-sh:0 1px 2px rgba(40,30,10,.06),0 8px 22px -10px rgba(40,30,10,.18)}
+.card .cm{display:none}
+.wc-b,.wc-f{display:flex}
+.card{background:var(--wc-bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;gap:0!important;box-shadow:var(--wc-sh);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-2px)}
+.card .cover{aspect-ratio:2.15/1!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+.card .cover .tag{top:12px;left:12px}
+.wc-b{gap:12px;padding:13px 14px 11px;align-items:flex-start}
+.wc-m{flex:1;min-width:0}
+.wc-b h3{margin:0!important;font-size:15.5px!important;font-weight:600!important;-webkit-line-clamp:1!important;line-height:1.3!important}
+.wc-d{margin:3px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-pill{flex:none;display:grid;justify-items:center;align-content:center;min-width:58px;padding:6px 10px;border-radius:10px;background:rgba(205,174,110,.15);color:var(--gold);line-height:1.15;text-align:center}
+html[data-theme="light"] .wc-pill{color:#7E5F22;background:rgba(205,174,110,.18)}
+.wc-pill b{font-size:13.5px;font-weight:700;white-space:nowrap}.wc-pill small{font-size:11px;font-weight:600;opacity:.85}
+.wc-f{align-items:center;gap:6px;margin:0 14px;padding:9px 0 12px;border-top:1px dashed var(--line2);font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.wc-f i{font-style:normal;opacity:.6}.wc-f span{overflow:hidden;text-overflow:ellipsis}.wc-f .vchk{display:inline-flex;margin-left:auto;flex:none}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:20px 18px!important}
+}
+@media (min-width:761px) and (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:761px) and (max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 /* ---------- document viewer ---------- */
 .docv{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg)}
 .docv[hidden]{display:none}
@@ -2451,15 +2475,21 @@ const heartSvg=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stro
 const vSvg=`<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8.5 12.2l2.3 2.3 4.7-4.9" stroke="#0A0A0B" stroke-width="2.2" fill="none"/></svg>`;
 function priceHtml(x){if(x.seek==="partner")return `<span class="prc">${t("pr_card")}</span>${x.eq?`<span class="eq num">· ${pct(x.eq)}</span>`:""}`;return `<span class="num">${eur(x.amount)}</span>${x.eq&&(x.seek!=="sale"||DK(x)==="lic")?`<span class="eq num">${forTxt(x,x.eq)}</span>`:""}`}
 function seekLbl(x){return x.seek==="sale"?(x.deal==="lic"?t("seek_lic"):x.type==="invention"?t("seek_psale"):t("seek_sale")):x.seek==="partner"?t("seek_partner"):t("seek_inv")}
+function wcPill(x){const dk=DK(x);let m,sub="";
+  if(dk==="partner"){m=x.amount>0?kEur(x.amount):(x.eq?pct(x.eq):"—");sub=x.amount>0&&x.eq?pct(x.eq):""}
+  else{m=kEur(x.amount);if(dk==="equity"&&x.eq)sub=pct(x.eq);else if(dk==="lic"&&x.eq)sub="+"+pct(x.eq);else if((dk==="rev"||dk==="loan")&&x.eq)sub=pct(x.eq)}
+  return `<div class="wc-pill"><b>${m}</b>${sub?`<small>${sub}</small>`:""}</div>`}
 function card(x){
   const o=ownerOf(x),fav=S.favs.includes(x.id);
   return `<article class="card" data-open="${x.id}" tabindex="0">
    <div class="cover">${art(x)}<span class="tag">${t("tag_"+x.type)}</span>
     <button class="heart ${fav?"on":""}" type="button" data-fav="${x.id}" aria-label="${t("save")}" aria-pressed="${fav}">${heartSvg}</button>
     ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:x.early?`<span class="prem early">${t("early_tag")}</span>`:promoted(x)?`<span class="prem promo"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px"><path d="M7 17L17 7M9 7h8v8"/></svg> ${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
-   <h3>${esc(loc(x.t))}</h3>
+   <div class="cm"><h3>${esc(loc(x.t))}</h3>
    <div class="price">${priceHtml(x)}</div>
-   <div class="sub"><span>${seekLbl(x)}</span>·<span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div>
+   <div class="sub"><span>${seekLbl(x)}</span>·<span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div></div>
+   <div class="wc-b"><div class="wc-m"><h3>${esc(loc(x.t))}</h3><p class="wc-d">${esc(pitchOf(x)||loc(x.d)||"")}</p></div>${wcPill(x)}</div>
+   <div class="wc-f"><span>${seekLbl(x)}</span><i>·</i><span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div>
   </article>`;
 }
 function emptyBox(a,b,cta){return `<div class="empty"><b>${t(a)}</b>${t(b)}${cta?`<div style="margin-top:16px"><a class="btn btn-gold" href="#sell">${t("sell")}</a></div>`:""}</div>`}
