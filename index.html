@@ -1725,6 +1725,11 @@ html[data-theme="light"] .wc-pill{color:#7E5F22;background:rgba(205,174,110,.18)
   html[data-theme="light"] .wc-price .eq{color:#8A6A2E}
   .wc-price .prc{font-size:18px!important;font-weight:700;color:#4F7BD9}
 }
+/* sector menu: 26 sectors, 3 columns, solid */
+.secmenu{width:min(780px,calc(100vw - 48px))!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px!important;max-height:calc(100vh - 160px);overflow-y:auto;background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-theme="light"] .secmenu{background:#FFFDF9!important}
+.secmenu .sm-i{padding:8px 10px;font-size:13.5px;line-height:1.25}
+.secmenu .sm-i:first-child{grid-column:1/-1}
 /* ---------- document viewer ---------- */
 .docv{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg)}
 .docv[hidden]{display:none}
@@ -2324,12 +2329,31 @@ now:"now",today:"today",d_ago:"{n} days ago",h_ago:"{n}h ago",
 
 const SECTORS={food:{el:"Εστίαση",en:"Food & drink",h:[18,40],ic:"M7 3v8a3 3 0 006 0V3M10 3v18M17 3c-1.7 1.3-2 4-2 7h2v11"},
 tourism:{el:"Τουρισμός",en:"Tourism",h:[200,30],ic:"M3 20h18M5 20V10l7-5 7 5v10M10 20v-5h4v5"},
-tech:{el:"Τεχνολογία",en:"Tech",h:[225,35],ic:"M4 5h16v11H4zM8 20h8M12 16v4"},
+tech:{el:"Τεχνολογία & Software",en:"Tech & software",h:[225,35],ic:"M4 5h16v11H4zM8 20h8M12 16v4"},
 ecom:{el:"E-commerce",en:"E-commerce",h:[340,28],ic:"M5 7h14l-1.5 11h-11zM9 7a3 3 0 016 0"},
 agri:{el:"Αγροτικά",en:"Agri & food",h:[80,30],ic:"M12 21V9M12 9c0-3 2-5 6-5 0 4-2 6-6 6M12 13c0-3-2-5-6-5 0 4 2 6 6 6"},
-health:{el:"Υγεία",en:"Health",h:[160,28],ic:"M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10zM9 12h2l1-2 1.5 4 1-2H17"},
+health:{el:"Υγεία & Φάρμακα",en:"Health & pharma",h:[160,28],ic:"M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10zM9 12h2l1-2 1.5 4 1-2H17"},
 retail:{el:"Λιανική",en:"Retail",h:[30,32],ic:"M4 10l1.5-5h13L20 10M4 10h16v10H4zM9 20v-5h6v5"},
-services:{el:"Υπηρεσίες",en:"Services",h:[260,22],ic:"M4 8h16v11H4zM9 8V5h6v3M4 13h16"}};
+services:{el:"Υπηρεσίες",en:"Services",h:[260,22],ic:"M4 8h16v11H4zM9 8V5h6v3M4 13h16"},
+cafe:{el:"Καφέ & Μπαρ",en:"Cafés & bars",h:[28,40],ic:"M4 8h12v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM16 10h2a2 2 0 010 4h-2M8 3v2M12 3v2"},
+hosp:{el:"Φιλοξενία",en:"Hospitality",h:[190,30],ic:"M3 18V8M3 14h18v4M21 18v-4a3 3 0 00-3-3h-7v3M6 11a1.5 1.5 0 100-.01"},
+realty:{el:"Ακίνητα & Κατασκευές",en:"Real estate & construction",h:[25,22],ic:"M4 21V9l8-5 8 5v12M9 21v-6h6v6M4 21h16"},
+energy:{el:"Ενέργεια & Περιβάλλον",en:"Energy & environment",h:[95,35],ic:"M13 2L5 14h6l-1 8 8-12h-6z"},
+fnb:{el:"Τρόφιμα & Ποτά",en:"Food & beverage",h:[12,38],ic:"M8 3h8l-1 5a4 4 0 01-6 0zM12 12v7M8 21h8"},
+industry:{el:"Βιομηχανία & Παραγωγή",en:"Manufacturing",h:[215,18],ic:"M3 21V11l6 3V11l6 3V7l6 3v11zM3 21h18"},
+logistics:{el:"Μεταφορές & Logistics",en:"Transport & logistics",h:[205,30],ic:"M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-.01M17 19a2 2 0 100-.01"},
+shipping:{el:"Ναυτιλία",en:"Shipping",h:[210,45],ic:"M3 17l2 3h14l2-3M5 17l1-6h12l1 6M12 4v7M9 7h6"},
+edu:{el:"Εκπαίδευση",en:"Education",h:[250,30],ic:"M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"},
+beauty:{el:"Ομορφιά & Ευεξία",en:"Beauty & wellness",h:[330,30],ic:"M12 3c3 4 5 6 5 9a5 5 0 01-10 0c0-3 2-5 5-9z"},
+fintech:{el:"Fintech & Χρηματοοικονομικά",en:"Fintech & finance",h:[150,30],ic:"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"},
+media:{el:"Media, Marketing & Δημιουργικά",en:"Media, marketing & creative",h:[285,30],ic:"M4 6h16v12H4zM10 9l5 3-5 3z"},
+sports:{el:"Αθλητισμός",en:"Sports",h:[120,30],ic:"M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"},
+pets:{el:"Κατοικίδια",en:"Pets",h:[35,35],ic:"M7 10a2 2 0 100-.01M17 10a2 2 0 100-.01M10 6a2 2 0 100-.01M14 6a2 2 0 100-.01M12 13c3 0 5 3 5 5H7c0-2 2-5 5-5z"},
+auto:{el:"Αυτοκίνητο",en:"Automotive",h:[0,25],ic:"M5 16l1.5-5h11L19 16M3 16h18v3H3zM7 19v1M17 19v1"},
+fashion:{el:"Μόδα & Ένδυση",en:"Fashion & apparel",h:[345,28],ic:"M8 3l4 3 4-3 4 4-3 3v11H7V10L4 7z"},
+platforms:{el:"Διαδικτυακές πλατφόρμες & Apps",en:"Online platforms & apps",h:[235,40],ic:"M7 3h10v18H7zM11 18h2M4 8v8M20 8v8"},
+other:{el:"Άλλο",en:"Other",h:[40,10],ic:"M5 12h.01M12 12h.01M19 12h.01"}};
+const secKeys=()=>{const L=document.documentElement.lang==="en"?"en":"el";return Object.keys(SECTORS).filter(k=>k!=="other").sort((a,b)=>SECTORS[a][L].localeCompare(SECTORS[b][L],L)).concat("other")};
 const REGIONS=[["athens","Αθήνα","Athens"],["thess","Θεσσαλονίκη","Thessaloniki"],["crete","Κρήτη","Crete"],["islands","Κυκλάδες","Cyclades"],["pelop","Πελοπόννησος","Peloponnese"],["thessaly","Θεσσαλία","Thessaly"],["west","Δυτική Ελλάδα","Western Greece"]];
 const OWNERS={
  o1:{n:"Νίκος Παππάς",i:"ΝΠ",c:"#C9B48A",y:2025,h:{el:"1 ώρα",en:"1 hour"},v:true},
@@ -2414,7 +2438,7 @@ const AN={
 10:{b:"none",risk:5},
 11:{b:"profit",m:64000,mult:[2,4],p:64000,risk:2},
 12:{b:"ebitda",m:60000,mult:[6,9],p:60000,risk:3}};
-const SEC_MULT={food:[1.5,2.5],retail:[2,4],ecom:[2.3,3.3],services:[2,3],tourism:[2.5,4],tech:[2.5,4],health:[3,6],agri:[2,4]};
+const SEC_MULT={food:[1.5,2.5],retail:[2,4],ecom:[2.3,3.3],services:[2,3],tourism:[2.5,4],tech:[2.5,4],health:[3,6],agri:[2,4],cafe:[1.5,2.5],hosp:[3,5],realty:[2,4],energy:[3,5],fnb:[2,3.5],industry:[2.5,4],logistics:[2,3.5],shipping:[2.5,4.5],edu:[2,3.5],beauty:[1.5,3],fintech:[3,6],media:[2,3.5],sports:[2,3.5],pets:[2,3.5],auto:[1.5,3],fashion:[1.5,3],platforms:[3,6],other:[2,3]};
 function anOf(x,amt,eq){
   let a=x.an||AN[x.id];if(!a||x.deal==="lic")return null;
   if(x.seek==="inv"&&x.deal&&x.deal!=="equity")return {a,asked:null};
@@ -2564,7 +2588,7 @@ function analysisInner(x,r){const a=r.a,sale=x.seek==="sale";
 const F={cat:"all",sec:null,q:"",budget:"any",reg:"all",ver:false,ready:false,help:"any",sort:"new"};
 function renderCats(){
   const ty=[["all","c_all"],["idea","c_idea"],["startup","c_startup"],["business","c_bus_s"],["invention","c_invention"]].map(([k,l])=>`<button class="cat" type="button" data-cat="${k}" aria-pressed="${route.v==="home"&&F.cat===k}">${t(l)}</button>`).join("");
-  const sv=SVGI,on=v=>route.v===v?' aria-current="page"':"",sm=Object.entries(SECTORS).map(([k,v])=>`<button type="button" class="sm-i" data-sec="${k}" aria-pressed="${F.sec===k}">${sv(v.ic)}<span>${loc(v)}</span></button>`).join("");
+  const sv=SVGI,on=v=>route.v===v?' aria-current="page"':"",sm=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<button type="button" class="sm-i" data-sec="${k}" aria-pressed="${F.sec===k}">${sv(v.ic)}<span>${loc(v)}</span></button>`).join("");
   const open=!!($("#secMenu")&&!$("#secMenu").hidden);
   $("#cats").innerHTML=`<div class="cats-l">${ty}<a class="cat cat-pt" href="#partners"${on("partners")}>${t("nav_partners")}</a></div>
    <div class="cats-r"><div class="secdd"><button class="cat secbtn" type="button" id="secBtn" aria-haspopup="true" aria-expanded="${open}" aria-pressed="${route.v==="home"&&!!F.sec}">${route.v==="home"&&F.sec?loc(SECTORS[F.sec]):t("sec_all")}<svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2630,7 +2654,7 @@ function renderHome(){
 function fillSelects(){
   $("#fRegion").innerHTML=`<option value="all">${t("r_all")}</option>`+REGIONS.map(r=>`<option value="${r[0]}">${S.lang==="el"?r[1]:r[2]}</option>`).join("");
   $("#fRegion").value=F.reg;
-  $("#sfSec").innerHTML=Object.entries(SECTORS).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
+  $("#sfSec").innerHTML=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
   $("#sfReg").innerHTML=REGIONS.map(r=>`<option value="${r[0]}">${S.lang==="el"?r[1]:r[2]}</option>`).join("");
 }
 
@@ -3518,7 +3542,7 @@ function vaCalc(){const sec=$("#vaSec").value||"food",rev=Math.max(0,+$("#vaRev"
   else return null;
   const rnd=v=>v>=1e5?Math.round(v/5000)*5000:v>=1e4?Math.round(v/1000)*1000:Math.round(v/100)*100;
   return {sec,rev,pr,since,P,lo:rnd(lo),hi:rnd(hi),mid:rnd((lo+hi)/2),why,base,revOnly:!(P>0)}}
-function vaRun(){if(!$("#vaSec").options.length)$("#vaSec").innerHTML=Object.entries(SECTORS).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
+function vaRun(){if(!$("#vaSec").options.length)$("#vaSec").innerHTML=secKeys().map(k=>[k,SECTORS[k]]).map(([k,v])=>`<option value="${k}">${loc(v)}</option>`).join("");
   $$("#vaKind [data-vk]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vk===VA.k));$$("#vaTrend [data-vt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.vt===VA.tr));
   const r=vaCalc(),el=$("#vaRes");
   if(!r){el.innerHTML=`<small class="dl-k">${t("va_res")}</small><div class="va-empty"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><p>${t("va_need")}</p></div>`;$("#vaSim").innerHTML="";return}
@@ -3765,7 +3789,7 @@ function renderWiz(){
   if(k==="basics"){$("#wzT").textContent=t("pf_basics");
     B.innerHTML=`<div class="field"><label for="wzHead">${t("pf_head")}</label><input id="wzHead" maxlength="80" placeholder="${t("pf_head_ph")}" value="${esc(d.headline)}"></div>
      <div class="field"><label for="wzReg">${t("pf_region")}</label><select id="wzReg"><option value="">—</option>${REGIONS.map(r=>`<option value="${r[0]}" ${d.region===r[0]?"selected":""}>${S.lang==="el"?r[1]:r[2]}</option>`).join("")}</select></div>
-     <div class="field"><label>${t("pf_secs")}</label>${chipRow("secs",Object.keys(SECTORS),d.secs,k=>loc(SECTORS[k]),true)}</div>
+     <div class="field"><label>${t("pf_secs")}</label>${chipRow("secs",secKeys(),d.secs,k=>loc(SECTORS[k]),true)}</div>
      <div class="field"><label for="wzBio">${t("pf_bio")}</label><textarea id="wzBio" maxlength="500" placeholder="${t("pf_bio_ph")}">${esc(d.bio)}</textarea></div>
      <div class="field"><label for="wzLink">${t("pf_link")}</label><input id="wzLink" type="url" maxlength="200" placeholder="https://linkedin.com/in/…" value="${esc(d.link||"")}"></div>`}
   if(k==="inv"){$("#wzT").textContent=t("pf_inv_t");const v=d.inv;
