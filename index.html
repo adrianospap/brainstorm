@@ -1716,6 +1716,15 @@ html[data-theme="light"] .wc-pill{color:#7E5F22;background:rgba(205,174,110,.18)
 @media (max-width:760px){.hr-side{display:none!important}}
 @media (min-width:1500px){.wrap{max-width:1640px}}
 @media (min-width:761px){.card .cover{aspect-ratio:1.85/1!important}.wc-b h3{font-size:18px!important}.wc-d{font-size:14.5px}.wc-b{padding:16px 18px 13px}.wc-f{margin:0 18px;padding:11px 0 15px;font-size:14px}.wc-pill b{font-size:15px}.hr-side{width:52px;height:52px}}
+/* desktop cards: big clear price */
+@media (min-width:761px){
+  .wc-price{margin-top:12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:22px;font-weight:700;letter-spacing:-.01em;color:var(--text);line-height:1.2}
+  .wc-price *{font-size:inherit}
+  .wc-price>.num{font-size:23px!important;font-weight:700}
+  .wc-price .eq{font-size:15px!important;font-weight:600;color:var(--gold)}
+  html[data-theme="light"] .wc-price .eq{color:#8A6A2E}
+  .wc-price .prc{font-size:18px!important;font-weight:700;color:#4F7BD9}
+}
 /* ---------- document viewer ---------- */
 .docv{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:var(--bg)}
 .docv[hidden]{display:none}
@@ -2512,7 +2521,7 @@ function card(x){
    <div class="cm"><h3>${esc(loc(x.t))}</h3>
    <div class="price">${priceHtml(x)}</div>
    <div class="sub"><span>${seekLbl(x)}</span>·<span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div></div>
-   <div class="wc-b"><div class="wc-m"><h3>${esc(loc(x.t))}</h3><p class="wc-d">${esc(pitchOf(x)||loc(x.d)||"")}</p></div>${wcPill(x)}</div>
+   <div class="wc-b"><div class="wc-m"><h3>${esc(loc(x.t))}</h3><p class="wc-d">${esc(pitchOf(x)||loc(x.d)||"")}</p><div class="wc-price">${priceHtml(x)}</div></div></div>
    <div class="wc-f"><span>${seekLbl(x)}</span><i>·</i><span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div>
   </article>`;
 }
