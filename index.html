@@ -1757,7 +1757,9 @@ body.docv-open .tabbar{display:none!important}
 @media (max-width:760px){
   input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select{font-size:16px!important}
   body.kb .tabbar,body.kb .installbar,body.kb .actbar{display:none!important}
-  body.kb.chatting .inbox{height:calc(var(--vvh,100dvh) - 54px - env(safe-area-inset-top))!important}
+  body.chatting{overflow:hidden;overscroll-behavior:none}
+  body.chatting .inbox{position:fixed!important;left:0;right:0;top:calc(var(--toph,60px) + var(--vvt,0px));height:calc(var(--vvh,100dvh) - var(--toph,60px))!important;z-index:30}
+  body.kb .top,body.chatting .top,html[data-theme] body.kb .top,html[data-theme] body.chatting .top{top:var(--vvt,0px)!important}
 }
 </style>
 </head>
@@ -4585,12 +4587,13 @@ async function refreshData(){if(BACKEND&&typeof sb!=="undefined"&&sb){await load
 /* ---- keyboard: keep what you type in view ---- */
 (function(){const mob=()=>matchMedia("(max-width:760px)").matches,vv=window.visualViewport,root=document.documentElement;
   const isTxt=el=>!!el&&(el.tagName==="TEXTAREA"||el.isContentEditable||(el.tagName==="INPUT"&&!/^(checkbox|radio|range|button|submit|reset|file|color|image)$/i.test(el.type)));
-  const upd=()=>{if(vv){root.style.setProperty("--vvh",vv.height+"px")}};
-  const keep=()=>{const a=document.activeElement;if(!isTxt(a)||!mob())return;const r=a.getBoundingClientRect(),top=(vv?vv.offsetTop:0)+(parseFloat(getComputedStyle(root).getPropertyValue("--toph"))||60)+8,bot=(vv?vv.offsetTop+vv.height:innerHeight)-14;
+  const upd=()=>{if(vv){root.style.setProperty("--vvh",vv.height+"px");root.style.setProperty("--vvt",Math.max(0,vv.offsetTop)+"px")}};
+  const toEnd=()=>{const m=document.querySelector("#v-messages .msgs");if(m)m.scrollTop=m.scrollHeight};
+  const keep=()=>{const a=document.activeElement;if(!isTxt(a)||!mob())return;if(document.body.classList.contains("chatting")){toEnd();return}const r=a.getBoundingClientRect(),top=(vv?vv.offsetTop:0)+(parseFloat(getComputedStyle(root).getPropertyValue("--toph"))||60)+8,bot=(vv?vv.offsetTop+vv.height:innerHeight)-14;
     if(r.bottom>bot||r.top<top)a.scrollIntoView({block:"center",behavior:"smooth"})};
   document.addEventListener("focusin",e=>{if(!isTxt(e.target)||!mob())return;document.body.classList.add("kb");upd();setTimeout(keep,300);setTimeout(keep,700)});
   document.addEventListener("focusout",()=>setTimeout(()=>{if(!isTxt(document.activeElement)){document.body.classList.remove("kb");upd()}},150));
-  if(vv){vv.addEventListener("resize",()=>{upd();keep()})}})();
+  if(vv){vv.addEventListener("resize",()=>{upd();keep()});vv.addEventListener("scroll",upd)}upd();addEventListener("resize",upd)})();
 
 /* ---- PWA ---- */
 let deferredPrompt=null;
