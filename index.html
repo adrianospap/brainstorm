@@ -2357,7 +2357,7 @@ feed_all:"Για σένα",feed_q:"Αποτελέσματα για «{q}»",
 b_any:"Οποιοδήποτε ποσό",b_1k:"Έως 1.000 €",b_10:"Έως 10.000 €",b_100:"Έως 100.000 €",b_1m:"Έως 1.000.000 €",b_big:"Πάνω από 1.000.000 €",
 r_all:"Όλη η Ελλάδα",only_ver:"Μόνο επαληθευμένοι",s_new:"Νεότερες",s_low:"Μικρότερο ποσό",s_high:"Μεγαλύτερο ποσό",
 count:"{n} αγγελίες",count1:"1 αγγελία",empty_t:"Δεν βρέθηκε κάτι",empty_p:"Δοκίμασε άλλη λέξη, ποσό ή περιοχή.",
-ty_idea:"Ιδέα",ty_bus:"Επιχείρηση",tag_idea:"Ιδέα",tag_startup:"Startup",tag_business:"Πωλείται",
+ty_idea:"Ιδέα",ty_bus:"Επιχείρηση",tag_idea:"Ιδέα",tag_startup:"Startup",tag_biz:"Επιχείρηση",tag_business:"Πωλείται",
 seek_inv:"Ζητά επενδυτή",seek_partner:"Ζητά συνέταιρο",seek_sale:"Πωλείται",
 for:"για",asks:"Ζητά",price:"Τιμή",val:"Αποτίμηση",eq:"Ποσοστό",rev:"Τζίρος / έτος",since:"Λειτουργεί από",
 back:"Πίσω",make_offer:"Κάνε προσφορά",message:"Μήνυμα",save:"Αποθήκευση",saved:"Αποθηκεύτηκε",
@@ -2420,7 +2420,7 @@ feed_all:"For you",feed_q:"Results for “{q}”",
 b_any:"Any amount",b_1k:"Up to €1,000",b_10:"Up to €10,000",b_100:"Up to €100,000",b_1m:"Up to €1,000,000",b_big:"Over €1,000,000",
 r_all:"All of Greece",only_ver:"Verified only",s_new:"Newest",s_low:"Lowest amount",s_high:"Highest amount",
 count:"{n} listings",count1:"1 listing",empty_t:"Nothing found",empty_p:"Try another word, amount or region.",
-ty_idea:"Idea",ty_bus:"Business",tag_idea:"Idea",tag_startup:"Startup",tag_business:"For sale",
+ty_idea:"Idea",ty_bus:"Business",tag_idea:"Idea",tag_startup:"Startup",tag_biz:"Business",tag_business:"For sale",
 seek_inv:"Seeking investor",seek_partner:"Seeking partner",seek_sale:"For sale",
 for:"for",asks:"Asks",price:"Price",val:"Valuation",eq:"Equity",rev:"Revenue / year",since:"Operating since",
 back:"Back",make_offer:"Make an offer",message:"Message",save:"Save",saved:"Saved",
@@ -2676,7 +2676,7 @@ function wcPill(x){const dk=DK(x);let m,sub="";
 function card(x){
   const o=ownerOf(x),fav=S.favs.includes(x.id);
   return `<article class="card${showHot(x)?" is-hot":""}${promoted(x)&&!(x.st&&x.st!=="active")&&!x.feat&&!showEarly(x)?" is-pro":""}" data-open="${x.id}" tabindex="0">
-   <div class="cover">${art(x)}<span class="tag">${t("tag_"+x.type)}</span>
+   <div class="cover">${art(x)}<span class="tag">${t(x.type==="business"&&x.seek&&x.seek!=="sale"?"tag_biz":"tag_"+x.type)}</span>
     <button class="heart ${fav?"on":""}" type="button" data-fav="${x.id}" aria-label="${t("save")}" aria-pressed="${fav}">${heartSvg}</button>
     ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:showEarly(x)?(showHot(x)?`<span class="prem hotb"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5A3.5 3.5 0 0012.5 15c-1.5-2 0-3.5 1.5-4.5.5 2.5 3 3 3 6A5 5 0 017 17c0-6 5-8 5-15z"/></svg>${t("hot_tag")} ${cdHtml(x)}</span>`:`<span class="prem early"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${cdHtml(x)}</span>`):promoted(x)?`<span class="prem promo"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
    <div class="cm"><h3>${esc(loc(x.t))}</h3>
@@ -2797,7 +2797,7 @@ function renderHome(){{const iv=$("#ivPromo"),vp=$(".va-promo:not(#ivPromo)");if
   const earlyN=BACKEND?(SV.teaser&&+SV.teaser.n||0):all().filter(x=>isEarly(x)&&!canSee(x)).length;
   const bestOpt=$("#fSort option[value=best]");if(bestOpt)bestOpt.disabled=!S.premium;if(!S.premium&&F.sort==="best"){F.sort="new";$("#fSort").value="new"}
   if(S.premium&&plain){const top=all().filter(x=>score(x)>-99).sort((a,b)=>score(b)-score(a)).slice(0,4);
-    $("#pmStrip").innerHTML=`<div class="topsec"><div class="top-h"><div><h2>${t("top_t")} <span class="pm-pill">Premium</span></h2><p>${t("top_p")}</p></div></div><div class="grid top-grid">${top.map((x,i)=>card(x).replace('<div class="cover">',`<div class="cover"><span class="rank">${i+1}</span>`)).join("")}</div></div>`}
+    $("#pmStrip").innerHTML=`<div class="topsec"><div class="top-h"><div><h2>${t("top_t")} <span class="pm-pill">Premium</span></h2><p>${t("top_p")}</p></div></div><div class="grid top-grid">${top.map(x=>card(x)).join("")}</div></div>`}
   else if(!S.premium){let ex=BACKEND?((SV.teaser&&SV.teaser.imgs)||[]).map(u=>imgUrl(imgSrc(u))?`<img src="${imgUrl(imgSrc(u))}" alt="">`:"").filter(Boolean):all().filter(x=>isEarly(x)&&!canSee(x)).slice(0,3).map(x=>art(x,"th"));
     if(!earlyN||!ex.length)ex=all().filter(x=>inFeed(x)&&x.img).sort((a,b)=>hotOf(b)-hotOf(a)).slice(0,3).map(x=>art(x,"th"));
     $("#pmStrip").innerHTML=`<div class="pmx"><div class="pmx-th" aria-hidden="true">${(ex.length?ex:[""]).map(h=>`<span>${h}</span>`).join("")}<i class="pmx-lock"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></i></div><div class="pmx-tx"><small class="pmx-k"><svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>Premium</small><b>${!earlyN?t("pmx_0"):earlyN===1?t("pmx_1"):t("pmx_n").replace("{n}",earlyN)}</b><span>${earlyN?t("pmx_p"):t("pmx_p0")}</span><div class="pmx-ch"><em>${t("pmx_c1")}</em><em>${t("pmx_c2")}</em><em>${t("pmx_c3")}</em></div></div><button class="btn pmx-btn" type="button" data-premium="on">${earlyN?t("early_cta"):t("pmx_cta0")}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`}
