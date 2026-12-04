@@ -4143,7 +4143,8 @@ function wValidate(){const k=wSteps()[W.i],d=W.d;
   return ""}
 function wFinal(){const d=W.d;return{role:d.role,headline:d.headline,region:d.region,secs:d.secs,bio:d.bio,link:d.link||"",
   inv:d.role!=="seek"?{kind:d.inv.kind,min:d.inv.min,max:d.inv.max,offers:d.inv.offers,past:d.inv.past||""}:null,
-  seek:d.role!=="inv"?{stage:d.seek.stage,needs:d.seek.needs,amount:d.seek.amount||0,skills:d.seek.skills}:null}}
+  seek:d.role!=="inv"?{stage:d.seek.stage,needs:d.seek.needs,amount:d.seek.amount||0,skills:d.seek.skills}:null,
+  dm:!!d.dm,partner:d.partner||null,src:null}}
 $("#wizForm").addEventListener("click",e=>{
   const rc=e.target.closest(".rolec");if(rc){W.d.role=rc.dataset.role;$$("#wzBody .rolec").forEach(b=>b.setAttribute("aria-pressed",b===rc));return}
   const b=e.target.closest(".chipb");if(b){const set=b.parentElement;if(set.dataset.multi==="1")b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");else $$("#wzBody [data-name='"+set.dataset.name+"'] .chipb").forEach(x=>x.setAttribute("aria-pressed",x===b))}});
