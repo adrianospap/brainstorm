@@ -3149,7 +3149,8 @@ function renderInvTab(){const p=profOf("me"),el=$("#tab-inv");
   el.innerHTML=p?`<div class="panel invcard">${profFull("me")}<button class="btn btn-soft" type="button" data-pfedit>${t("pv_edit")}</button></div>`
    :`<div class="panel guest"><span class="lockic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><h2>${t("pv_none_t")}</h2><p>${t("pv_none_p")}</p><button class="btn btn-gold" type="button" data-pfedit>${t("pv_create")}</button></div>`}
 document.addEventListener("change",async e=>{if(e.target.id!=="profDm")return;const mp=profOf("me");if(!mp)return;const on=e.target.checked,np={...mp,dm:on};
-  if(BACKEND){if(!(await saveProfServer(np))){e.target.checked=!on;toast(t("err_generic"));return}SVP.all=null;SVP.list=null}else{S.prof=np;save()}
+  if(BACKEND){const {error}=await sb.from("member_profiles").update({open_dm:on}).eq("user_id",ME.id);if(error){console.error(error);e.target.checked=!on;toast(t("err_generic"));return}
+    ME.prof.dm=on;SVP.all=null;SVP.list=null}else{S.prof=np;save()}
   toast(on?t("dm_on"):t("dm_off"))});
 function renderProfile(){
   renderInvTab();try{renderDash()}catch(e){console.error(e)}
@@ -3452,7 +3453,8 @@ $("#tab-partner").addEventListener("click",async e=>{const r=e.target.closest("[
     if(PA.on&&!PA.roles.length){toast(t("pa_need"));return}
     const mp=profOf("me");if(!mp){openWizard(()=>{go("profile")},"any");return}
     const np={...mp,partner:{...PA}};
-    if(BACKEND){if(!(await saveProfServer(np))){toast(t("err_generic"));return}SVP.list=null}else{S.prof=np;save()}
+    if(BACKEND){const {error}=await sb.from("member_profiles").update({partner:{...PA},updated_at:new Date().toISOString()}).eq("user_id",ME.id);if(error){console.error(error);toast(t("err_generic"));return}
+      ME.prof.partner={...PA};SVP.all=null;SVP.list=null}else{S.prof=np;save()}
     toast(t("pa_saved"));haptic(12)}});
 
 
