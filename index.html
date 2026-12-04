@@ -1821,6 +1821,12 @@ body.docv-open .tabbar{display:none!important}
 .ph-it:hover{border-color:var(--gold)}.ph-it .av{width:40px;height:40px;flex:none}
 .ph-b{display:grid;gap:2px;min-width:0;flex:1}.ph-b b{font-size:14px;display:flex;align-items:center;gap:4px}.ph-b small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph-dm{color:var(--gold-ink,#B8914B);flex:none}
+#v-home.searching #catic,#v-home.searching .ticker,#v-home.searching .va-promo,#v-home.searching #pmStrip,#v-home.searching #promoStrip,#v-home.searching #homeMore,#v-home.searching #banner{display:none!important}
+#v-home.searching .tools{margin-top:4px}
+/* perf: lighter effects on phones, skip work for off-screen content */
+@media (max-width:760px),(hover:none){.heart,.vbadge,.tag,.prem,.cover .prem,.hotb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .heart,.vbadge{background:rgba(12,12,14,.55)!important}}
+.hrow,#grid>.card{content-visibility:auto;contain-intrinsic-size:auto 380px}
 /* hot deals: only a distinct badge, no card effect */
 .prem.hotb{display:inline-flex;align-items:center;gap:5px;z-index:5;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
   color:#FFB36B!important;background:rgba(20,8,4,.62)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,140,60,.6)!important}
@@ -2720,18 +2726,18 @@ function emptyBox(a,b,cta){return `<div class="empty"><b>${t(a)}</b>${t(b)}${cta
 const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
 const yrs=n=>{const v=n<10?(+n.toFixed(1)):Math.round(n);const str=S.lang==="el"?String(v).replace(".",","):String(v);return (v===1?t("an_year1"):t("an_years")).replace("{n}",str)};
 const vClass={deal:"ok",fair:"ok",pricey:"warn",steep:"bad"};
-const isEarly=x=>(BACKEND?!!x.early:x.age<1)&&x.o!=="me"&&!promoted(x);
+const isEarly=x=>(BACKEND?(!!x.early&&Date.now()<earlyEnd(x)):x.age<1)&&x.o!=="me"&&!promoted(x);
 const LOAD_T=Date.now();
 const earlyEnd=x=>(x.created||LOAD_T-x.age*864e5)+864e5;
 const cdTxt=ms=>{ms=Math.max(0,ms);const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4),sec=Math.floor(ms%6e4/1e3);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
 const cdHtml=x=>`<time class="cd num" data-end="${earlyEnd(x)}">${cdTxt(earlyEnd(x)-Date.now())}</time>`;
-setInterval(()=>{let done=false;document.querySelectorAll("time.cd[data-end]").forEach(el=>{const left=+el.dataset.end-Date.now();el.textContent=cdTxt(left);if(left<=0)done=true});if(done&&typeof route!=="undefined"&&route.v==="home"){try{renderHome()}catch(e){}}},1000);
+setInterval(()=>{let done=false;document.querySelectorAll("time.cd[data-end]").forEach(el=>{const left=+el.dataset.end-Date.now();el.textContent=cdTxt(left);if(left<=0){done=true;el.removeAttribute("data-end")}});if(done&&typeof route!=="undefined"&&route.v==="home"){try{renderHome()}catch(e){}}},1000);
 const mySecs=()=>{const p=profOf("me");return p&&p.sectors||[]};
 const hotOf=x=>{const r=anOf(x);if(!r||!r.lo||!r.asked)return -1;return (r.lo+r.hi)/2/r.asked};
 function earlyHot(){const ms=mySecs();return all().filter(x=>isEarly(x)&&(x.st||"active")==="active"&&!ms.includes(x.sec)).sort((a,b)=>hotOf(b)-hotOf(a)||a.age-b.age).slice(0,2).map(x=>x.id)}
 const isHot=x=>isEarly(x)&&!mySecs().includes(x.sec)&&earlyHot().includes(x.id);
-const ownEarly=x=>x.o==="me"&&(BACKEND?!!x.early:x.age<1)&&(x.st||"active")==="active"&&!promoted(x);
-const ownHot=x=>ownEarly(x)&&all().filter(z=>(BACKEND?!!z.early:z.age<1)&&(z.st||"active")==="active"&&!promoted(z)).sort((a,b)=>hotOf(b)-hotOf(a)).slice(0,2).some(z=>z.id===x.id)&&hotOf(x)>0;
+const ownEarly=x=>x.o==="me"&&(BACKEND?(!!x.early&&Date.now()<earlyEnd(x)):x.age<1)&&(x.st||"active")==="active"&&!promoted(x);
+const ownHot=x=>ownEarly(x)&&all().filter(z=>(BACKEND?(!!z.early&&Date.now()<earlyEnd(z)):z.age<1)&&(z.st||"active")==="active"&&!promoted(z)).sort((a,b)=>hotOf(b)-hotOf(a)).slice(0,2).some(z=>z.id===x.id)&&hotOf(x)>0;
 const showEarly=x=>isEarly(x)||ownEarly(x),showHot=x=>isHot(x)||ownHot(x);
 const canSee=x=>BACKEND?true:(!isEarly(x)||(S.premium&&(mySecs().includes(x.sec)||earlyHot().includes(x.id))));
 const live=x=>!x.st||x.st==="active";
@@ -2820,7 +2826,8 @@ function renderHome(){{const iv=$("#ivPromo"),vp=$(".va-promo:not(#ivPromo)");if
   $("#feedTitle").textContent=F.q?t("feed_q").replace("{q}",F.q):F.sec&&F.cat!=="all"?t("c_"+F.cat)+" · "+loc(SECTORS[F.sec]):F.sec?loc(SECTORS[F.sec]):F.cat!=="all"?t("c_"+F.cat):t("feed_all");
   $("#banner").style.display=(F.q||F.cat!=="all"||F.sec)?"none":"";
   $("#homeMore").style.display=(F.q||F.cat!=="all"||F.sec)?"none":"";
-  const l=filtered();renderPeopleHits();
+  $("#v-home").classList.toggle("searching",!!F.q);
+  const l=filtered(),phN=renderPeopleHits();
   const plain=!(F.q||F.cat!=="all"||F.sec);
   const earlyN=BACKEND?(SV.teaser&&+SV.teaser.n||0):all().filter(x=>isEarly(x)&&!canSee(x)).length;
   const bestOpt=$("#fSort option[value=best]");if(bestOpt)bestOpt.disabled=!S.premium;if(!S.premium&&F.sort==="best"){F.sort="new";$("#fSort").value="new"}
@@ -2835,7 +2842,7 @@ function renderHome(){{const iv=$("#ivPromo"),vp=$(".va-promo:not(#ivPromo)");if
   $("#count").textContent=l.length===1?t("count1"):t("count").replace("{n}",l.length);
   {const rm=plain&&!fc&&!HOME_ALL&&!(BACKEND&&!SV.ready);$("#rows").hidden=!rm;$("#grid").hidden=rm;$("#count").hidden=rm;
    $("#rows").innerHTML=rm?homeRows():(HOME_ALL&&plain?`<button class="hr-back" type="button" data-rowback>‹ ${t("hr_back")}</button>`:"");if(!rm&&HOME_ALL&&plain)$("#rows").hidden=false;if(rm)requestAnimationFrame(hrArrows)}
-  $("#grid").innerHTML=BACKEND&&!SV.ready?`<div class="empty"><b>${t("loading")}</b></div>`:l.length?l.map(card).join(""):emptyBox("empty_t","empty_p");
+  $("#grid").innerHTML=BACKEND&&!SV.ready?`<div class="empty"><b>${t("loading")}</b></div>`:l.length?l.map(card).join(""):phN?"":emptyBox("empty_t","empty_p");
   const picks=[byId(1),byId(8),byId(4)].filter(Boolean);
   $("#bannerArt").innerHTML=picks.map((x,i)=>`<div class="mini" style="transform:translate(${[-95,10,105][i]}px,${[18,-22,24][i]}px) rotate(${[-7,1,8][i]}deg);z-index:${[1,3,2][i]}"><div class="cv">${art(x,"m"+i)}</div><b>${esc(loc(x.t)).slice(0,22)}…</b><small class="num">${eur(x.amount)}</small></div>`).join("");
   $("#bannerArt").innerHTML=`<div class="stack">${$("#bannerArt").innerHTML}</div>`;
@@ -3381,11 +3388,11 @@ function peopleHits(q){const nq=norm(q).split(/\s+/).filter(Boolean);if(!nq.leng
   return allPeople().filter(({k,p})=>{if(!p)return false;const o=OWNERS[k]||UNKNOWN,h=p.headline,b=p.bio;
     const hay=norm([o.n,typeof h==="object"?[h.el,h.en].join(" "):h,typeof b==="object"?[b.el,b.en].join(" "):b,regName(p.region),(p.secs||[]).map(x=>SECTORS[x]?SECTORS[x].el+" "+SECTORS[x].en:"").join(" "),p.inv?"angel investor επενδυτής":"",p.partner&&p.partner.on?"συνεργάτης partner":""].join(" "));
     return nq.every(w=>hay.includes(w))}).slice(0,8)}
-function renderPeopleHits(){const el=$("#peopleHits");if(!el)return;if(!F.q){el.innerHTML="";return}
-  if(BACKEND&&!SVP.all){el.innerHTML="";if(!PEOPLE_LOADING)loadPeople().then(()=>{if(route.v==="home")renderPeopleHits()});return}
-  const H=peopleHits(F.q);if(!H.length){el.innerHTML="";return}
+function renderPeopleHits(){const el=$("#peopleHits");if(!el)return 0;if(!F.q){el.innerHTML="";return 0}
+  if(BACKEND&&!SVP.all){el.innerHTML="";if(!PEOPLE_LOADING)loadPeople().then(()=>{if(route.v==="home")renderHome()});return 0}
+  const H=peopleHits(F.q);if(!H.length){el.innerHTML="";return 0}
   el.innerHTML=`<section class="ph-sec"><h3>${t("mem_hits")} <em>${H.length}</em></h3><div class="ph-list">${H.map(({k,p})=>{const o=OWNERS[k]||UNKNOWN;
-    return `<button type="button" class="ph-it" data-prof="${k}"><span class="av" style="${avS(o)}">${avI(o)}</span><span class="ph-b"><b>${esc(o.n)}${o.v?`<span class="vchk">${vSvg}</span>`:""}</b><small>${esc(txtL(p.headline))}${p.region?" · "+esc(regName(p.region)):""}</small></span>${p.dm&&k!=="me"?`<span class="ph-dm" title="${t("dm_hint")}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span>`:""}</button>`}).join("")}</div></section>`}
+    return `<button type="button" class="ph-it" data-prof="${k}"><span class="av" style="${avS(o)}">${avI(o)}</span><span class="ph-b"><b>${esc(o.n)}${o.v?`<span class="vchk">${vSvg}</span>`:""}</b><small>${esc(txtL(p.headline))}${p.region?" · "+esc(regName(p.region)):""}</small></span>${p.dm&&k!=="me"?`<span class="ph-dm" title="${t("dm_hint")}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H8l-4 4z"/></svg></span>`:""}</button>`}).join("")}</div></section>`;return H.length}
 function renderPartners(){const v=$("#v-partners");
   const regs=[...new Set(all().map(x=>x.reg))];
   const L=all().filter(x=>inFeed(x)&&x.seek==="partner"&&(PT.role==="all"||(x.pr&&(x.pr.roles||[]).includes(PT.role)))&&(PT.reg==="all"||x.reg===PT.reg||(x.pr&&x.pr.remote)));
@@ -4525,7 +4532,8 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"&&omId!==null)closeOffer();
   if(e.key==="Enter"&&e.target.matches(".card"))go("listing-"+e.target.dataset.open);
 });
-$("#q").addEventListener("input",e=>{F.q=e.target.value.trim();if(route.v!=="home")go("home");else renderHome()});
+let qT=null;$("#q").addEventListener("input",e=>{const v=e.target.value.trim(),was=!!F.q;clearTimeout(qT);
+  qT=setTimeout(()=>{F.q=v;if(route.v!=="home")go("home");else renderHome();if(v&&!was)window.scrollTo({top:0,behavior:"instant"})},v?160:0)});
 $("#fBudget").addEventListener("change",e=>{F.budget=e.target.value;renderHome()});
 $("#fRegion").addEventListener("change",e=>{F.reg=e.target.value;renderHome()});
 $("#fVer").addEventListener("change",e=>{F.ver=e.target.checked;renderHome()});
