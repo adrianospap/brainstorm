@@ -2675,10 +2675,10 @@ function wcPill(x){const dk=DK(x);let m,sub="";
   return `<div class="wc-pill"><b>${m}</b>${sub?`<small>${sub}</small>`:""}</div>`}
 function card(x){
   const o=ownerOf(x),fav=S.favs.includes(x.id);
-  return `<article class="card${isHot(x)?" is-hot":""}${promoted(x)&&!(x.st&&x.st!=="active")&&!x.feat&&!isEarly(x)?" is-pro":""}" data-open="${x.id}" tabindex="0">
+  return `<article class="card${showHot(x)?" is-hot":""}${promoted(x)&&!(x.st&&x.st!=="active")&&!x.feat&&!showEarly(x)?" is-pro":""}" data-open="${x.id}" tabindex="0">
    <div class="cover">${art(x)}<span class="tag">${t("tag_"+x.type)}</span>
     <button class="heart ${fav?"on":""}" type="button" data-fav="${x.id}" aria-label="${t("save")}" aria-pressed="${fav}">${heartSvg}</button>
-    ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:isEarly(x)?(isHot(x)?`<span class="prem hotb"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5A3.5 3.5 0 0012.5 15c-1.5-2 0-3.5 1.5-4.5.5 2.5 3 3 3 6A5 5 0 017 17c0-6 5-8 5-15z"/></svg>${t("hot_tag")} ${cdHtml(x)}</span>`:`<span class="prem early"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${cdHtml(x)}</span>`):promoted(x)?`<span class="prem promo"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
+    ${x.st&&x.st!=="active"?`<span class="prem stb st-${x.st}">${t("st_"+x.st)}</span>`:x.feat?`<span class="prem featb">★ ${t("feat_badge")}</span>`:showEarly(x)?(showHot(x)?`<span class="prem hotb"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9.5A3.5 3.5 0 0012.5 15c-1.5-2 0-3.5 1.5-4.5.5 2.5 3 3 3 6A5 5 0 017 17c0-6 5-8 5-15z"/></svg>${t("hot_tag")} ${cdHtml(x)}</span>`:`<span class="prem early"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${cdHtml(x)}</span>`):promoted(x)?`<span class="prem promo"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>${t("promo_badge")}</span>`:""}${x.video?`<span class="vbadge"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>${t("v_badge")}${x.vdur?" "+mmss(x.vdur):""}</span>`:""}</div>
    <div class="cm"><h3>${esc(loc(x.t))}</h3>
    <div class="price">${priceHtml(x)}</div>
    <div class="sub"><span>${seekLbl(x)}</span>·<span>${regName(x.reg)}</span>${o.v?`<span class="vchk">${vSvg}</span>`:""}</div></div>
@@ -2702,6 +2702,9 @@ const mySecs=()=>{const p=profOf("me");return p&&p.sectors||[]};
 const hotOf=x=>{const r=anOf(x);if(!r||!r.lo||!r.asked)return -1;return (r.lo+r.hi)/2/r.asked};
 function earlyHot(){const ms=mySecs();return all().filter(x=>isEarly(x)&&(x.st||"active")==="active"&&!ms.includes(x.sec)).sort((a,b)=>hotOf(b)-hotOf(a)||a.age-b.age).slice(0,2).map(x=>x.id)}
 const isHot=x=>isEarly(x)&&!mySecs().includes(x.sec)&&earlyHot().includes(x.id);
+const ownEarly=x=>x.o==="me"&&(BACKEND?!!x.early:x.age<1)&&(x.st||"active")==="active"&&!promoted(x);
+const ownHot=x=>ownEarly(x)&&all().filter(z=>(BACKEND?!!z.early:z.age<1)&&(z.st||"active")==="active"&&!promoted(z)).sort((a,b)=>hotOf(b)-hotOf(a)).slice(0,2).some(z=>z.id===x.id)&&hotOf(x)>0;
+const showEarly=x=>isEarly(x)||ownEarly(x),showHot=x=>isHot(x)||ownHot(x);
 const canSee=x=>BACKEND?true:(!isEarly(x)||(S.premium&&(mySecs().includes(x.sec)||earlyHot().includes(x.id))));
 const live=x=>!x.st||x.st==="active";
 const inFeed=x=>live(x)&&canSee(x);
