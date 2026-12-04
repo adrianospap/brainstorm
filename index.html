@@ -4584,7 +4584,7 @@ async function onSession(session){
   SV.rstats={};SV.routs={};SV.myouts={};SV.rload={};
   if(uid){
     ME={id:uid,email:session.user.email};SVA.stats=null;SVA.users=null;SVA.reports=null;
-    let {data:p}=await sb.from("profiles").select("*").eq("id",uid).maybeSingle();
+    let {data:p}=await sb.rpc("my_profile").maybeSingle();
     if(!p)p={id:uid,full_name:(session.user.user_metadata||{}).full_name||session.user.email.split("@")[0],verified:false,premium:false,created_at:new Date().toISOString()};
     {const meta=session.user.user_metadata||{},pic=safeImg(meta.avatar_url||meta.picture);if(!p.avatar_url&&pic&&/^https:/.test(pic)){p.avatar_url=pic;sb.from("profiles").update({avatar_url:pic}).eq("id",uid).then(()=>{})}}
     ME.admin=!!p.is_admin;ME.banned=!!p.banned;if(ME.banned)setTimeout(()=>toast(t("banned_msg")),800);
