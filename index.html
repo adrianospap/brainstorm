@@ -3532,6 +3532,18 @@ $("#ntBanGo").addEventListener("click",()=>enablePush());
 $("#ntBanX").addEventListener("click",()=>{localStorage.setItem("bs_nt_x","1");renderPushUI()});
 if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.go){try{location.hash=new URL(e.data.go).hash}catch(_){}}});
 /* ---------- video calls (LiveKit) ---------- */
+/* ringtones, made with Web Audio (no sound files): incoming = phone-like trill, outgoing = European ringback */
+const RING={ctx:null,t:null,kind:null,stopAt:0};
+function ringCtx(){try{RING.ctx=RING.ctx||new (window.AudioContext||window.webkitAudioContext)();if(RING.ctx.state==="suspended")RING.ctx.resume()}catch(e){}return RING.ctx}
+document.addEventListener("pointerdown",()=>ringCtx(),{passive:true});
+function beep(f1,f2,dur,vol){const c=RING.ctx;if(!c)return;const t0=c.currentTime,g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.02);g.gain.setValueAtTime(vol,t0+dur-.04);g.gain.linearRampToValueAtTime(0,t0+dur);g.connect(c.destination);
+  [f1,f2].filter(Boolean).forEach(f=>{const o=c.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start(t0);o.stop(t0+dur)})}
+function startRing(kind){stopRing();if(!ringCtx())return;RING.kind=kind;RING.stopAt=Date.now()+(kind==="in"?45000:60000);
+  const play=()=>{if(Date.now()>RING.stopAt){stopRing();return}
+    if(kind==="in"){[0,.5].forEach(d=>setTimeout(()=>{beep(880,1320,.18,.22);setTimeout(()=>beep(880,1320,.18,.22),220)},d*1000));if(navigator.vibrate)navigator.vibrate([300,150,300])}
+    else beep(425,0,1,.12)};
+  play();RING.t=setInterval(play,kind==="in"?2600:4000)}
+function stopRing(){clearInterval(RING.t);RING.t=null;RING.kind=null;if(navigator.vibrate)try{navigator.vibrate(0)}catch(e){}}
 let CALL=null;const RANG=new Set(JSON.parse(sessionStorage.getItem("bs_rang")||"[]"));
 async function callApi(body){const {data,error}=await sb.functions.invoke("call",{body});
   if(error){let e="";try{e=(await error.context.json()).error}catch(_){}return{error:e||"err"}}return data}
@@ -3559,7 +3571,8 @@ async function openCall(r,c){
   room.on(L.RoomEvent.Disconnected,()=>{if(CALL&&CALL.room===room)endCall(false)});
   $("#callView").hidden=false;document.body.classList.add("in-call");empty();
   try{await room.connect(r.url,r.token)}catch(e){console.error(e);toast(t("call_e_gen"));endCall(false);return}
-  room.remoteParticipants.forEach(p=>{tile(p);CALL.met=true});room.on(L.RoomEvent.ParticipantConnected,()=>{CALL.met=true});empty();
+  room.remoteParticipants.forEach(p=>{tile(p);CALL.met=true});room.on(L.RoomEvent.ParticipantConnected,()=>{CALL.met=true;stopRing()});empty();
+  if(!room.remoteParticipants.size)startRing("out");
   try{await room.localParticipant.enableCameraAndMicrophone()}catch(e){console.warn(e);toast(t("call_e_media"))}
   const lv=[...room.localParticipant.videoTrackPublications.values()][0];if(lv&&lv.track){const el=lv.track.attach();el.className="cv-vid";el.muted=true;self.appendChild(el)}
   $("#cvMic").setAttribute("aria-pressed",room.localParticipant.isMicrophoneEnabled);$("#cvCam").setAttribute("aria-pressed",room.localParticipant.isCameraEnabled);
@@ -3567,7 +3580,7 @@ async function openCall(r,c){
     if(left<120000&&!CALL.warned){CALL.warned=true;$("#cvWarn").textContent=t("call_2min");$("#cvWarn").hidden=false;haptic(20)}
     if(left<=0){toast(t("call_timeup"));endCall(true)}};
   tick();CALL.timer=setInterval(tick,1000)}
-async function endCall(server){const C=CALL;if(!C)return;CALL=null;clearInterval(C.timer);
+async function endCall(server){const C=CALL;if(!C)return;CALL=null;clearInterval(C.timer);stopRing();
   try{await C.room.disconnect()}catch(e){}
   document.querySelectorAll("audio").forEach(a=>{if(a.srcObject)a.remove()});
   $("#callView").hidden=true;document.body.classList.remove("in-call");$("#cvGrid").innerHTML="";$("#cvSelf").innerHTML="";
@@ -3578,13 +3591,15 @@ $("#cvMic").addEventListener("click",async e=>{if(!CALL)return;const lp=CALL.roo
 $("#cvCam").addEventListener("click",async e=>{if(!CALL)return;const b=e.currentTarget,lp=CALL.room.localParticipant,on=!lp.isCameraEnabled;await lp.setCameraEnabled(on);b.setAttribute("aria-pressed",on);
   $("#cvSelf").innerHTML="";if(on){const v=[...lp.videoTrackPublications.values()].find(p=>p.source==="camera");if(v&&v.track){const el=v.track.attach();el.className="cv-vid";el.muted=true;$("#cvSelf").appendChild(el)}}});
 $("#cvScr").addEventListener("click",async e=>{if(!CALL)return;const b=e.currentTarget,lp=CALL.room.localParticipant,on=!lp.isScreenShareEnabled;try{await lp.setScreenShareEnabled(on);b.setAttribute("aria-pressed",on)}catch(err){toast(t("call_e_screen"))}});
-function ringCheck(){if(!ME||CALL||!SV.calls)return;const now=Date.now();
+function ringCheck(){if(!ME||!SV.calls)return;const now=Date.now();
+  {const b=$("#callRing"),cur=b&&!b.hidden&&SV.calls[b.dataset.call];if(b&&!b.hidden&&(!cur||cur.status!=="live"||Date.parse(cur.ends_at)<=now)){b.hidden=true;stopRing()}}
+  if(CALL)return;
   const cl=Object.values(SV.calls).find(c=>c.status==="live"&&c.started_by!==ME.id&&Date.parse(c.ends_at)>now&&now-Date.parse(c.created_at)<180000&&!RANG.has(c.id));
   if(!cl)return;RANG.add(cl.id);sessionStorage.setItem("bs_rang",JSON.stringify([...RANG]));
   const c=convs().find(z=>z.sid===cl.conversation_id);$("#crWho").textContent=(OWNERS["u:"+cl.started_by]||UNKNOWN).n;
-  const box=$("#callRing");box.hidden=false;box.dataset.call=cl.id;haptic(30);clearTimeout(box._t);box._t=setTimeout(()=>{box.hidden=true},60000)}
-$("#crYes").addEventListener("click",()=>{const b=$("#callRing");b.hidden=true;joinCall(b.dataset.call)});
-$("#crNo").addEventListener("click",()=>{$("#callRing").hidden=true});
+  const box=$("#callRing");box.hidden=false;box.dataset.call=cl.id;haptic(30);startRing("in");clearTimeout(box._t);box._t=setTimeout(()=>{box.hidden=true;stopRing()},Math.min(60000,Date.parse(cl.ends_at)-now))}
+$("#crYes").addEventListener("click",()=>{const b=$("#callRing");b.hidden=true;stopRing();joinCall(b.dataset.call)});
+$("#crNo").addEventListener("click",()=>{$("#callRing").hidden=true;stopRing()});
 let shC=null;
 function openShare(cid){shC=cid;const mine=all().filter(x=>x.o==="me"&&live(x)),fav=S.favs.map(byId).filter(x=>x&&x.o!=="me"&&inFeed(x));
   const row=x=>`<button type="button" class="inv-it" data-shl="${x.id}"><img src="${imgUrl(x.img)}" alt=""><span><b>${esc(loc(x.t))}</b><small class="num">${eur(x.amount)} · ${t("tag_"+x.type)}</small></span></button>`;
