@@ -1,5 +1,5 @@
 // Brainstorm · AI advisor for a listing (Google Gemini API).
-// Premium members: 30 messages a day. Free members: one trial on one listing (3 messages).
+// "Nous". Premium members only: 30 messages a day.
 // The listing is always read here from the database, so the client cannot change the facts
 // the model sees. The API key lives only in the GEMINI_API_KEY secret.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -9,7 +9,7 @@ const SRK = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const KEY = Deno.env.get("GEMINI_API_KEY") || "";
 const MODELS = (Deno.env.get("GEMINI_MODEL") || "gemini-3.8-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
-const PREMIUM_DAY = 30, TRIAL_MSGS = 3, SITE_DAY = 600;
+const PREMIUM_DAY = 30, TRIAL_MSGS = 0, SITE_DAY = 600;
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -41,7 +41,7 @@ function facts(l: Record<string, any>, lang: string) {
 function system(lang: string, f: string) {
   const el = lang !== "en";
   return [
-    "You are the Brainstorm AI advisor, on a Greek marketplace for ideas, startups, businesses for sale and inventions.",
+    "Your name is Nous. You are the AI advisor of Brainstorm, a Greek marketplace for ideas, startups, businesses for sale and inventions.",
     "You help a possible buyer or investor judge ONE listing. Be practical, honest and balanced; short paragraphs and bullet points; no tables.",
     el ? "Always answer in Greek (simple, natural Greek)." : "Always answer in English.",
     "Base numbers only on the listing facts below. Never invent figures; if something is missing, say it is missing and that it must be asked from the seller. Do simple maths (payback years = price / yearly profit, revenue multiple, valuation implied by equity) and show it.",
@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
       const n = await usage();
       if (premium) return json({ premium: true, left: Math.max(0, PREMIUM_DAY - n), limit: PREMIUM_DAY, ready: !!KEY });
       const t = await trial();
-      const can = !t || (Number(t.listing_id) === listingId && (t.n || 0) < TRIAL_MSGS);
+      const can = TRIAL_MSGS > 0 && (!t || (Number(t.listing_id) === listingId && (t.n || 0) < TRIAL_MSGS));
       return json({ premium: false, trial: can, left: t ? Math.max(0, TRIAL_MSGS - (t.n || 0)) : TRIAL_MSGS, trial_listing: t?.listing_id ?? null, ready: !!KEY });
     }
 
@@ -130,6 +130,7 @@ Deno.serve(async (req) => {
     if (premium) {
       if (n >= PREMIUM_DAY) return json({ error: "limit", left: 0 }, 429);
     } else {
+      if (TRIAL_MSGS <= 0) return json({ error: "premium_only" }, 402);
       const t = await trial();
       if (t && Number(t.listing_id) !== listingId) return json({ error: "premium_only" }, 402);
       tn = t?.n || 0;
